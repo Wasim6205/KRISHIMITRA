@@ -234,4 +234,27 @@ describe('Slice 1: Accounts, Authentication, and Role Guards', () => {
     expect(res.status).toBe(403);
     expect(res.body.error.code).toBe('ACCOUNT_SUSPENDED');
   });
+
+  it('serves health endpoints and allows Vercel & localhost origins via CORS', async () => {
+    const rootRes = await request(app)
+      .get('/')
+      .set('Origin', 'https://krishimitra-eosin.vercel.app');
+    expect(rootRes.status).toBe(200);
+    expect(rootRes.body.data.status).toBe('ok');
+    expect(rootRes.headers['access-control-allow-origin']).toBe(
+      'https://krishimitra-eosin.vercel.app'
+    );
+
+    const healthRes = await request(app)
+      .get('/health')
+      .set('Origin', 'http://localhost:5173');
+    expect(healthRes.status).toBe(200);
+    expect(healthRes.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+
+    const blockedRes = await request(app)
+      .get('/api/v1/health')
+      .set('Origin', 'https://untrusted-site.example.com');
+    expect(blockedRes.status).toBe(200);
+    expect(blockedRes.headers['access-control-allow-origin']).toBeUndefined();
+  });
 });

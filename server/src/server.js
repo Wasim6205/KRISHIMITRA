@@ -7,8 +7,8 @@ async function startServer() {
   await connectDB(env.mongodbUri);
 
   const app = createApp();
-  app.listen(env.port, () => {
-    console.log(`KrishiMitra API running on http://localhost:${env.port}/api/v1`);
+  app.listen(env.port, '0.0.0.0', () => {
+    console.log(`KrishiMitra API listening on port ${env.port} (/api/v1)`);
   });
 }
 

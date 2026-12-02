@@ -1,11 +1,23 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import env from '../config/env.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const LOCAL_UPLOAD_DIR = path.resolve(__dirname, '../../uploads');
+const PRIMARY_UPLOAD_DIR = path.resolve(__dirname, '../../uploads');
+const TEMP_UPLOAD_DIR = path.join(os.tmpdir(), 'krishimitra-uploads');
+
+async function resolveWritableUploadDir() {
+  try {
+    await fs.mkdir(PRIMARY_UPLOAD_DIR, { recursive: true });
+    return PRIMARY_UPLOAD_DIR;
+  } catch {
+    await fs.mkdir(TEMP_UPLOAD_DIR, { recursive: true });
+    return TEMP_UPLOAD_DIR;
+  }
+}
 
 export function detectImageMimeFromBuffer(buffer) {
   if (!Buffer.isBuffer(buffer) || buffer.length < 12) return null;
@@ -82,10 +94,10 @@ export async function saveCropImageBuffer(buffer, mimeType) {
     }
   }
 
-  await fs.mkdir(LOCAL_UPLOAD_DIR, { recursive: true });
+  const uploadDir = await resolveWritableUploadDir();
   const ext = MIME_EXT[mimeType] || 'bin';
   const storageKey = `${crypto.randomUUID()}.${ext}`;
-  const fullPath = path.join(LOCAL_UPLOAD_DIR, storageKey);
+  const fullPath = path.join(uploadDir, storageKey);
   await fs.writeFile(fullPath, buffer);
   return { storageProvider: 'local', storageKey, externalUrl: '' };
 }
@@ -101,13 +113,17 @@ export async function readCropImageBuffer(imageDoc) {
   }
 
   const safeName = path.basename(imageDoc.storageKey);
-  const fullPath = path.join(LOCAL_UPLOAD_DIR, safeName);
-  return fs.readFile(fullPath);
+  const primaryPath = path.join(PRIMARY_UPLOAD_DIR, safeName);
+  try {
+    return await fs.readFile(primaryPath);
+  } catch {
+    return fs.readFile(path.join(TEMP_UPLOAD_DIR, safeName));
+  }
 }
 
 export async function deleteCropImageFile(storageKey) {
   if (!storageKey) return;
   const safeName = path.basename(storageKey);
-  const fullPath = path.join(LOCAL_UPLOAD_DIR, safeName);
-  await fs.rm(fullPath, { force: true });
+  await fs.rm(path.join(PRIMARY_UPLOAD_DIR, safeName), { force: true });
+  await fs.rm(path.join(TEMP_UPLOAD_DIR, safeName), { force: true });
 }

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ImageOff } from 'lucide-react';
-import { getStoredToken } from '../../lib/api';
+import { getStoredToken, resolveApiUrl } from '../../lib/api';
 
 export function ProtectedImage({ src, alt = 'Crop image', className = '' }) {
   const [blobUrl, setBlobUrl] = useState('');
@@ -14,7 +14,7 @@ export function ProtectedImage({ src, alt = 'Crop image', className = '' }) {
       setFailed(false);
       try {
         const token = getStoredToken();
-        const res = await fetch(src, {
+        const res = await fetch(resolveApiUrl(src), {
           headers: token ? { Authorization: `Bearer ${token}` } : {}
         });
         if (!res.ok) throw new Error('Image unavailable');

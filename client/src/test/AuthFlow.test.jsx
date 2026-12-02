@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { LanguageProvider } from '../context/LanguageContext';
 import { AuthProvider } from '../context/AuthContext';
 import { AppRoutes } from '../App';
+import { normalizeApiBase, resolveApiBase, resolveApiUrl } from '../lib/api';
 
 function renderAt(route = '/') {
   return render(
@@ -145,5 +146,21 @@ describe('Mobile-First Interactive UI & Auth Flows', () => {
     fireEvent.click(screen.getByRole('button', { name: /More/i }));
     expect(await screen.findByRole('dialog', { name: /All Services/i })).toBeInTheDocument();
     expect(screen.queryByText(/Coming soon/i)).not.toBeInTheDocument();
+  });
+
+  it('resolves API URLs cleanly across localhost, Vercel, and explicit env overrides', () => {
+    expect(resolveApiBase('', 'localhost')).toBe('/api/v1');
+    expect(resolveApiBase('', 'krishimitra-eosin.vercel.app')).toBe(
+      'https://krishimitra-mpi9.onrender.com/api/v1'
+    );
+    expect(normalizeApiBase('https://krishimitra-mpi9.onrender.com/')).toBe(
+      'https://krishimitra-mpi9.onrender.com/api/v1'
+    );
+    expect(
+      resolveApiUrl('/api/v1/uploads/crop-images/123', 'https://krishimitra-mpi9.onrender.com/api/v1')
+    ).toBe('https://krishimitra-mpi9.onrender.com/api/v1/uploads/crop-images/123');
+    expect(
+      resolveApiUrl('/api/v1/uploads/crop-images/123', '/api/v1')
+    ).toBe('/api/v1/uploads/crop-images/123');
   });
 });

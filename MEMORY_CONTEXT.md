@@ -86,6 +86,16 @@ Use this file with the other five project docs to resume implementation. The cur
   - `npm --prefix client test`: **7 / 7 passed** across 2 suites.
   - `npm --prefix client run build`: Vite production build passed (`447.31 kB` JS bundle).
 
+### 2026-12-02 — Cross-System Deployment Hardening (Render + Vercel + Localhost)
+- **Status:** Complete and verified.
+- **Changes:**
+  - Server (`server/`): Set `trust proxy` (`1`), cross-origin `helmet` resource policy, `0.0.0.0` binding on default `PORT=5000`, trailing-slash-insensitive CORS normalization allowing `https://krishimitra-eosin.vercel.app`, `krishimitra-*.vercel.app`, `localhost`/`127.0.0.1`, and `CLIENT_ORIGIN`, root health routes (`GET /`, `GET /health`), and OS temp fallback in `storage.adapter.js` for read-only container filesystems.
+  - Client & Infra (`client/`, root): Added smart API URL resolution in `client/src/lib/api.js` (`resolveApiBase`, `resolveApiUrl` used by `ProtectedImage`), friendly 502/503/504 cold-start retry errors, `client/vercel.json` (SPA fallback + `/api/*` rewrite to `https://krishimitra-mpi9.onrender.com`), `client/.env.example`, `render.yaml`, and root `start` / `install:all` scripts.
+- **Tests & Results:**
+  - `npm --prefix server test`: **24 / 24 passed** across 7 suites (added Render health & Vercel/localhost CORS check).
+  - `npm --prefix client test`: **8 / 8 passed** across 2 suites (added `resolveApiBase` / `resolveApiUrl` unit test).
+  - `npm --prefix client run build`: Vite production build passed (`448.28 kB` JS bundle).
+
 After each slice, record the date, feature, status, files or contracts changed, migrations, tests and results, unresolved dependencies, and next step. Record newly supplied features with their acceptance criteria and whether they supersede earlier decisions. Update companion docs together with verified changes. Keep credentials and personal farmer data out of handoff notes.
 
 ## Mandatory delivery workflow

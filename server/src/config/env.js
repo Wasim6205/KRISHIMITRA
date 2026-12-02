@@ -4,15 +4,21 @@ dotenv.config();
 
 const isPlaceholder = (val) => !val || val.startsWith('REPLACE_WITH_');
 
+const normalizeOrigin = (value) => String(value || '').trim().replace(/\/+$/, '');
+
 const env = {
   nodeEnv: process.env.NODE_ENV || 'development',
-  port: Number(process.env.PORT) || 5001,
+  port: Number(process.env.PORT) || 5000,
   mongodbUri: process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/krishimitra_dev',
   jwtSecret:
     process.env.JWT_SECRET ||
     (process.env.NODE_ENV === 'test' ? 'test-only-jwt-secret-key-at-least-32-chars' : ''),
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '7d',
   clientOrigin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+  allowedOrigins: (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+    .split(',')
+    .map(normalizeOrigin)
+    .filter(Boolean),
   enableDevSeed: process.env.ENABLE_DEV_SEED === 'true',
 
   geminiApiKey: isPlaceholder(process.env.GEMINI_API_KEY) ? '' : process.env.GEMINI_API_KEY,
