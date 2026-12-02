@@ -24,7 +24,8 @@ const productSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-productSchema.index({ approvedCrops: 1, approvedTargets: 1, published: 1 });
+productSchema.index({ approvedCrops: 1, published: 1 });
+productSchema.index({ approvedTargets: 1, published: 1 });
 
 productSchema.methods.toSafeDTO = function toSafeDTO() {
   return {

@@ -56,6 +56,60 @@ export const SEEDED_PRODUCTS = [
     sellerLocation: 'Ludhiana, Punjab',
     purchaseLink: 'https://ppqs.gov.in/divisions/cibrc',
     published: true
+  },
+  {
+    name: 'Trichoderma viride 1% WP (Bio-Fungicide)',
+    manufacturer: 'IPL Biologicals',
+    activeIngredient: 'Trichoderma viride 1.0% WP (Min 2x10^6 CFU/g)',
+    formulation: 'Wettable Powder (WP)',
+    approvedCrops: ['Chickpea (Chana)', 'Soybean', 'Tomato', 'Wheat'],
+    approvedTargets: ['Root Rot', 'Fusarium Wilt', 'Damping Off'],
+    verifiedUsage:
+      'Used primarily for seed treatment or soil enrichment mixed with well-decomposed FYM before sowing or around root zones.',
+    precautions:
+      'Green biological label. Do not mix directly with chemical copper or carbendazim fungicides at the same time; store in a cool dry place.',
+    toxicityLabel: 'Green (Slightly Toxic)',
+    verificationEvidence: 'CIBRC Registered Bio-Pesticide • Label Verified Demo Catalog',
+    sellerName: 'MP Agro Seed & Bio Center',
+    sellerLocation: 'Sehore, Madhya Pradesh',
+    purchaseLink: 'https://ppqs.gov.in/divisions/cibrc',
+    published: true
+  },
+  {
+    name: 'Mancozeb 75% WP (Contact Fungicide Reference)',
+    manufacturer: 'UPL Limited',
+    activeIngredient: 'Mancozeb 75% WP',
+    formulation: 'Wettable Powder (WP)',
+    approvedCrops: ['Tomato', 'Potato', 'Onion', 'Wheat'],
+    approvedTargets: ['Early Blight', 'Late Blight', 'Purple Blotch', 'Leaf Spot'],
+    verifiedUsage:
+      'Broad-spectrum protective contact fungicide for leaf blight prevention. Check CIBRC crop-specific leaflet before mixing.',
+    precautions:
+      'Blue triangle caution. Use protective gloves and mask during preparation and spraying; keep out of reach of children and livestock.',
+    toxicityLabel: 'Blue (Moderately Toxic)',
+    verificationEvidence: 'CIBRC Registered Formulation • Label Verified Demo Catalog',
+    sellerName: 'Kisan Vikas Agri Store',
+    sellerLocation: 'Pune, Maharashtra',
+    purchaseLink: 'https://ppqs.gov.in/divisions/cibrc',
+    published: true
+  },
+  {
+    name: 'Yellow Sticky Traps (IPM Insect Monitoring Pack)',
+    manufacturer: 'Pest Control India (PCI)',
+    activeIngredient: 'Non-toxic UV-resistant adhesive trap',
+    formulation: 'Physical IPM Trap (Pack of 20)',
+    approvedCrops: ['Soybean', 'Cotton', 'Tomato', 'Onion'],
+    approvedTargets: ['Whitefly', 'Aphids', 'Thrips', 'Leaf Miner'],
+    verifiedUsage:
+      'Install 8–10 traps per acre about 1 foot above crop canopy height to monitor and trap flying whiteflies and aphids early.',
+    precautions:
+      'Chemical-free physical monitoring tool. Replace traps once surface is covered with insects or dust.',
+    toxicityLabel: 'Green (Slightly Toxic)',
+    verificationEvidence: 'ICAR IPM Recommended Practice • Verified Demo Catalog',
+    sellerName: 'Krishi Kendra Cooperative (Verified Partner)',
+    sellerLocation: 'Indore, Madhya Pradesh',
+    purchaseLink: 'https://icar.org.in',
+    published: true
   }
 ];
 

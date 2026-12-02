@@ -24,6 +24,7 @@ export function DashboardPage({
   });
   const [recentMandi, setRecentMandi] = useState([]);
   const [recentQuestions, setRecentQuestions] = useState([]);
+  const [myOpenLots, setMyOpenLots] = useState([]);
 
   useEffect(() => {
     let active = true;
@@ -41,11 +42,17 @@ export function DashboardPage({
         .catch(() => {
           if (active) setProfileState({ loading: false, profile: null, isComplete: false });
         });
+
+      apiRequest('/crop-lots?scope=mine')
+        .then((res) => {
+          if (active) setMyOpenLots((res.data.lots || []).filter((l) => l.status === 'open'));
+        })
+        .catch(() => {});
     }
 
-    apiRequest('/mandi-prices?limit=3')
+    apiRequest('/mandi-prices?includeLive=true&limit=3')
       .then((res) => {
-        if (active) setRecentMandi(res.data.prices || []);
+        if (active) setRecentMandi((res.data.prices || []).slice(0, 3));
       })
       .catch(() => {});
 
@@ -341,7 +348,37 @@ export function DashboardPage({
           </Link>
         </section>
 
-        {/* 5. Crop Bidding & Extra Services Cards for Farmer */}
+        {/* 5. Active Crop Lot Bidding Alert (only shown when farmer has open lots) */}
+        {user.role === 'farmer' && myOpenLots.length > 0 && (
+          <section className="rounded-xl bg-surface-container-lowest p-4 shadow-sm space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary-fixed text-on-secondary-fixed">
+                  <MaterialIcon name="payments" className="text-[20px]" />
+                </div>
+                <div>
+                  <span className="font-label text-[11px] font-bold uppercase text-secondary">
+                    {lang === 'hi' ? 'खरीदार बोली अलर्ट' : 'Active Crop Lot'}
+                  </span>
+                  <h2 className="text-[16px] font-bold text-on-surface">
+                    {myOpenLots[0].quantity} {myOpenLots[0].unit} {myOpenLots[0].crop}
+                  </h2>
+                </div>
+              </div>
+              <Badge>{myOpenLots.length} Open</Badge>
+            </div>
+            <Link to="/bidding" className="block">
+              <Button className="w-full">
+                <MaterialIcon name="gavel" className="text-[18px]" />
+                <span>
+                  {lang === 'hi' ? 'बोलियां देखें और निर्णय लें' : 'Compare Bids & Decide'}
+                </span>
+              </Button>
+            </Link>
+          </section>
+        )}
+
+        {/* 6. Quick Explore Cards for Farmer */}
         {user.role === 'farmer' && (
           <section className="grid gap-3 sm:grid-cols-3">
             <Link

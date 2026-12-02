@@ -91,6 +91,60 @@ export const SEEDED_ARTICLES = [
     ],
     reviewStatus: 'published',
     reviewer: 'KrishiMitra Safety Review'
+  },
+  {
+    title: 'Soybean Yellow Mosaic Virus (YMV): Whitefly Control & Field Hygiene',
+    hiTitle: 'सोयाबीन में पीला मोज़ेक वायरस: सफेद मक्खी नियंत्रण व खेत स्वच्छता',
+    slug: 'soybean-yellow-mosaic-whitefly-control',
+    summary: 'Identify yellow mosaic mottling early, rogue infected plants immediately, avoid excess urea, and trap whitefly vectors safely.',
+    hiSummary: 'पत्तियों पर पीले मोज़ेक धब्बों को पहचानें, संक्रमित पौधे हटाएं, यूरिया न डालें और सफेद मक्खी के लिए पीले स्टिकी ट्रैप लगाएं।',
+    body: 'Soybean Yellow Mosaic Virus (YMV) is transmitted rapidly by whiteflies (Bemisia tabaci) during warm humid breaks.\n\nPractical field steps:\n1. Carefully uproot early infected plants in a polybag and bury them outside the field to stop spread.\n2. Install 8–10 yellow sticky traps per acre slightly above crop canopy height.\n3. Avoid unnecessary nitrogen/urea top-dressing, which creates tender leaves attractive to whiteflies.\n4. Use Neem Oil (Azadirachtin 1500 PPM) as an early IPM preventive spray during late afternoon.',
+    hiBody: 'सोयाबीन में पीला मोज़ेक रोग सफेद मक्खी द्वारा फैलता है।\n\nतुरंत करने योग्य उपाय:\n1. जिन पौधों पर शुरुआती तेज पीलापन दिखे, उन्हें जड़ सहित उखाड़कर खेत से बाहर दबा दें।\n2. प्रति एकड़ 8 से 10 पीले चिपचिपे ट्रैप (Yellow Sticky Traps) लगाएं।\n3. अतिरिक्त यूरिया बिल्कुल न डालें।\n4. शाम के समय नीम तेल 1500 PPM का सुरक्षित छिड़काव करें।',
+    crop: 'Soybean',
+    category: 'Pest Prevention',
+    region: 'Madhya Pradesh & Maharashtra',
+    language: 'bilingual',
+    sources: [
+      { label: 'ICAR-IISR Indore Soybean Advisory', url: 'https://iisrindore.icar.gov.in' }
+    ],
+    reviewStatus: 'published',
+    reviewer: 'Dr. Virendra Sharma (Plant Pathology)'
+  },
+  {
+    title: 'Cotton Whitefly & Pink Bollworm Monitoring with Pheromone Traps',
+    hiTitle: 'कपास में सफेद मक्खी और गुलाबी सुंडी की फेरोमोन ट्रैप से निगरानी',
+    slug: 'cotton-whitefly-pink-bollworm-ipm',
+    summary: 'Use pheromone traps and regular square inspections to prevent silent boll damage in cotton without wasteful early sprays.',
+    hiSummary: 'फेरोमोन ट्रैप व नियमित निगरानी से कपास में गुलाबी सुंडी व सफेद मक्खी से होने वाले नुकसान को रोकें।',
+    body: 'Early broad-spectrum insecticide sprays kill beneficial predators like ladybird beetles and worsen whitefly flare-ups.\n\nRecommended IPM routine:\n1. Install 2 pheromone traps per acre for pink bollworm monitoring from 45 days after sowing.\n2. Inspect 20 random rosette flowers per acre weekly.\n3. Keep field bunds weed-free and avoid extending cotton crop duration beyond winter.',
+    hiBody: 'शुरुआत में तेज रासायनिक छिड़काव मित्र कीटों को नष्ट कर देता है जिससे सफेद मक्खी और बढ़ती है।\n\nसही उपाय:\n1. बुवाई के 45 दिन बाद प्रति एकड़ 2 फेरोमोन ट्रैप लगाएं।\n2. हर सप्ताह 20 फूलों की जाँच करें।\n3. खेत की मेड़ों को खरपतवार मुक्त रखें।',
+    crop: 'Cotton',
+    category: 'Pest Prevention',
+    region: 'Gujarat, Maharashtra & Punjab',
+    language: 'bilingual',
+    sources: [
+      { label: 'ICAR-CICR Central Institute for Cotton Research', url: 'https://cicr.org.in' }
+    ],
+    reviewStatus: 'published',
+    reviewer: 'KrishiMitra IPM Panel'
+  },
+  {
+    title: 'Mustard & Chickpea Winter Frost & Sulphur Management',
+    hiTitle: 'सरसों व चने में पाला सुरक्षा और सल्फर प्रबंधन',
+    slug: 'mustard-chickpea-winter-frost-sulphur',
+    summary: 'Protect Rabi mustard and chickpea from January cold waves using light irrigation timing and balanced sulphur nutrition.',
+    hiSummary: 'जनवरी की शीतलहर व पाले से सरसों और चना बचाने के लिए हल्की सिंचाई व सल्फर प्रबंधन अपनाएं।',
+    body: 'Oilseed and pulse crops face flower drop and pod injury when night temperatures dip below 4°C.\n\nPractical guidance:\n1. Apply light irrigation ahead of forecasted frost nights to keep soil surface warmer.\n2. Ensure recommended basal sulphur application at sowing for better oil content in mustard.\n3. Avoid late heavy watering in chickpea to minimize wilt risk.',
+    hiBody: 'तेलहन व दलहन फसलों में पाला पड़ने से फूल झड़ सकते हैं।\n\nमुख्य बातें:\n1. पाला पड़ने की संभावना हो तो शाम को हल्की सिंचाई करें।\n2. सरसों में तेल की मात्रा बढ़ाने के लिए बुवाई के समय सल्फर का उपयोग करें।\n3. चने में अत्यधिक सिंचाई से बचें ताकि उकठा रोग न फैले।',
+    crop: 'Mustard',
+    category: 'Seasonal Practices',
+    region: 'Rajasthan, MP & UP',
+    language: 'bilingual',
+    sources: [
+      { label: 'ICAR-DRMR Directorate of Rapeseed-Mustard Research', url: 'https://drmr.res.in' }
+    ],
+    reviewStatus: 'published',
+    reviewer: 'KrishiMitra Agronomy Panel'
   }
 ];
 

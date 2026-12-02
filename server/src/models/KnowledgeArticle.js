@@ -43,7 +43,10 @@ const knowledgeArticleSchema = new mongoose.Schema(
 );
 
 knowledgeArticleSchema.index({ reviewStatus: 1, category: 1, crop: 1 });
-knowledgeArticleSchema.index({ title: 'text', summary: 'text', crop: 'text', category: 'text' });
+knowledgeArticleSchema.index(
+  { title: 'text', summary: 'text', crop: 'text', category: 'text' },
+  { default_language: 'english', language_override: 'searchLanguage' }
+);
 
 knowledgeArticleSchema.methods.toSafeDTO = function toSafeDTO() {
   return {

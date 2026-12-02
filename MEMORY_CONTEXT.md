@@ -11,7 +11,7 @@ Use this file with the other five project docs to resume implementation. The cur
 | Adopted decisions (Slice 1) | Login identifier: normalized 10-digit Indian mobile or lowercase email (`identifier` + `identifierType`); Auth transport: Bearer JWT (`Authorization: Bearer <token>`, default `7d` expiry via `JWT_EXPIRES_IN`); Frontend state: React Context API (`AuthContext`, `LanguageContext`) + React Hook Form + Zod; UI: Tailwind + shadcn-style primitives + Lucide React + Framer Motion (`prefers-reduced-motion` respected) + EN/HI-friendly bilingual toggle |
 | Open decisions | AI and storage providers (Cloudinary/equivalent), mandi source access/licensing (AGMARKNET/data.gov.in), weather need (Open-Meteo), deployment hosts, marketplace and revenue model; **New (2026-12-02):** exact buyer verification, payment/transport/partial sales & dispute rules for Crop Bidding; video & payment providers, fee/cancellation/no-show/refund policy for Expert Video Consultation |
 | Implementation status | **ALL ROADMAP SLICES IMPLEMENTED & INTEGRATED** (2026-12-02): Auth + Roles (Farmer, Buyer, Mentor, Admin), Crop & District Profile, Knowledge Hub, Secure Uploads (Cloudinary + local fallback), Farmer Questions + Mentor Q&A + Admin Console, Mandi Bhav (`data.gov.in` AGMARKNET live + labelled sample fallback), AI Crop Doctor (Gemini multimodal + safe fallback), Crop Bidding (atomic Deal confirmation), Expert Video Consultation (Razorpay + Daily/WebRTC room + post-call summary), Crop Protection Store, and Stitch Direct Field UI/UX. |
-| Next action | Final verification, MongoDB Atlas seed sync, GitHub push, and live localhost handoff. |
+| Next action | Demo-ready on localhost (`http://127.0.0.1:5173`) and synced to MongoDB Atlas + GitHub (`main`). |
 
 ## Feature intake log
 - **2026-12-02 — Crop Bidding (फसल बोली) (`CROP_BIDDING.md`):** Farmers publish crop lots with profile crop/district prefill & optional secure photos; Buyers (`buyer` role, isolated from Crop Protection Store sellers) place per-unit bids with server decimal-safe total calculation; Farmer compares bids alongside labelled Mandi Bhav reference and manually confirms any active bid (no auto-accept on deadline or highest rate) in an atomic transaction creating an immutable `Deal`. Dependencies: Auth + Buyer role, Farmer Profile (Slice 2), Secure Image Upload (Slice 4), Sample Mandi Bhav (Slice 6). Scheduled as Roadmap Slice 8.
@@ -73,6 +73,18 @@ Use this file with the other five project docs to resume implementation. The cur
   - `npm --prefix server test`: **23 / 23 passed** across 7 suites (`auth`, `farmerProfile`, `knowledgeAndMandi`, `questionsAndAdmin`, `cropDoctorAndStore`, `cropBidding`, `videoConsultation`).
   - `npm --prefix client test`: **7 / 7 passed** across 2 suites (`AuthFlow`, `FarmerProfile`).
   - `npm --prefix client run build`: Vite production build passed (`446.04 kB` JS bundle).
+
+### 2026-12-02 — Presentation Dataset Expansion, Dashboard Live Lot Alert & Atlas Index Fixes
+- **Status:** Complete and verified.
+- **Changes:**
+  - Expanded seeded presentation datasets across `server/src/services/article.service.js` (8 bilingual ICAR/DAC-referenced articles), `server/src/services/product.service.js` (6 verified crop-protection products), `server/src/services/mandi.service.js` (10 explicitly `sample`-labelled mandi records across 7 states, paired with live AGMARKNET feed when configured), and `server/src/scripts/seedUsers.js` (7 demo accounts, 2 farmer profiles, 2 verified mentor profiles with live slots, 4 farmer questions covering all workflow statuses, 1 confirmed video consultation, 1 AI Crop Doctor case + 3 follow-up messages, and 3 open crop lots with competing buyer bids).
+  - Updated `client/src/pages/DashboardPage.jsx` to fetch `/mandi-prices?includeLive=true&limit=3` and `/crop-lots?scope=mine` and render the Stitch-style Active Crop Lot (`खरीदार बोली अलर्ट`) preview card.
+  - Fixed MongoDB Atlas text/compound index compatibility in `server/src/models/KnowledgeArticle.js` (`language_override: 'searchLanguage'`) and `server/src/models/Product.js` (split parallel-array compound index on `approvedCrops` and `approvedTargets` into two single-array indexes).
+- **Tests & Results:**
+  - `npm --prefix server run seed:dev`: Exited 0; seeded presentation dataset into MongoDB Atlas safely.
+  - `npm --prefix server test`: **23 / 23 passed** across 7 suites.
+  - `npm --prefix client test`: **7 / 7 passed** across 2 suites.
+  - `npm --prefix client run build`: Vite production build passed (`447.31 kB` JS bundle).
 
 After each slice, record the date, feature, status, files or contracts changed, migrations, tests and results, unresolved dependencies, and next step. Record newly supplied features with their acceptance criteria and whether they supersede earlier decisions. Update companion docs together with verified changes. Keep credentials and personal farmer data out of handoff notes.
 

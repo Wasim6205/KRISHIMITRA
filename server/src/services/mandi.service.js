@@ -108,6 +108,51 @@ export const SEEDED_MANDI_RECORDS = [
     sourceType: 'sample',
     sourceRef: 'KrishiMitra Demo Sample (Verified Grade Example)',
     sourceRecordId: 'SAMPLE-MH-PUNE-ONION-GA'
+  },
+  {
+    state: 'Madhya Pradesh',
+    district: 'Sehore',
+    market: 'Ashta Krishi Mandi',
+    crop: 'Chickpea (Chana)',
+    variety: 'Desi Kanta',
+    minPrice: 5450,
+    modalPrice: 5820,
+    maxPrice: 6080,
+    unit: '₹/Quintal',
+    recordDate: new Date('2026-12-01T00:00:00.000Z'),
+    sourceType: 'sample',
+    sourceRef: 'KrishiMitra Demo Sample (Not Live Official Rate)',
+    sourceRecordId: 'SAMPLE-MP-ASHTA-CHANA-1'
+  },
+  {
+    state: 'Rajasthan',
+    district: 'Kota',
+    market: 'Kota Bhamaashah Mandi',
+    crop: 'Mustard',
+    variety: 'Black Bold',
+    minPrice: 5300,
+    modalPrice: 5640,
+    maxPrice: 5920,
+    unit: '₹/Quintal',
+    recordDate: new Date('2026-12-01T00:00:00.000Z'),
+    sourceType: 'sample',
+    sourceRef: 'KrishiMitra Demo Sample (Not Live Official Rate)',
+    sourceRecordId: 'SAMPLE-RJ-KOTA-MUSTARD-1'
+  },
+  {
+    state: 'Uttar Pradesh',
+    district: 'Agra',
+    market: 'Agra Mandi Samiti',
+    crop: 'Potato',
+    variety: 'Kufri Bahar',
+    minPrice: 1120,
+    modalPrice: 1380,
+    maxPrice: 1590,
+    unit: '₹/Quintal',
+    recordDate: new Date('2026-12-01T00:00:00.000Z'),
+    sourceType: 'sample',
+    sourceRef: 'KrishiMitra Demo Sample (Not Live Official Rate)',
+    sourceRecordId: 'SAMPLE-UP-AGRA-POTATO-1'
   }
 ];
 
