@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import authRoutes from './auth.routes.js';
+import farmerRoutes from './farmer.routes.js';
 import { sendSuccess } from '../utils/response.js';
 
 const router = Router();
@@ -13,5 +14,6 @@ router.get('/health', (_req, res) => {
 });
 
 router.use('/auth', authRoutes);
+router.use('/farmer', farmerRoutes);
 
 export default router;

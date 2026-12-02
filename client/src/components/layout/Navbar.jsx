@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Globe, LayoutDashboard, LogOut, ShieldCheck, Sprout, UserCheck } from 'lucide-react';
+import { Globe, LayoutDashboard, LogOut, MapPin, ShieldCheck, Sprout, UserCheck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { Button } from '../ui/button';
@@ -63,6 +63,17 @@ export function Navbar() {
                 )}
                 <span>{lang === 'hi' ? roleMeta.hi : roleMeta.en}</span>
               </Badge>
+
+              {user.role === 'farmer' && location.pathname !== '/profile' && (
+                <Link to="/profile">
+                  <Button size="sm" variant="ghost" className="h-10">
+                    <MapPin className="h-4 w-4 text-krishi-700" />
+                    <span className="hidden sm:inline">
+                      {lang === 'hi' ? 'फसल प्रोफ़ाइल' : 'Farm Profile'}
+                    </span>
+                  </Button>
+                </Link>
+              )}
 
               {location.pathname !== '/dashboard' && (
                 <Link to="/dashboard">

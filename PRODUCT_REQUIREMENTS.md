@@ -6,9 +6,10 @@ Indian farmers need reliable help identifying crop diseases and pests, choosing 
 
 | Role | Access |
 | --- | --- |
-| Farmer | Crop assistance, mandi information, farming articles, product discovery, own profile and questions |
-| Agriculture Mentor | Review assigned questions, request information, respond with qualified guidance, update status |
-| Admin | Manage users, farmer accounts, mentors, articles, questions, products, mandi records, reports, and platform content. Admin privileges alone confer no agricultural expertise |
+| Farmer | Crop assistance, mandi information, farming articles, product discovery, own profile and questions, publish own crop lots & accept bids, book expert video consultations |
+| Agriculture Mentor | Review assigned questions, request information, respond with qualified guidance, update status; verified mentors may host paid video consultations and submit call summaries |
+| Buyer | Browse published open crop lots, submit bids with per-unit rate and terms, view own bid status and confirmed deals (no seller store privileges) |
+| Admin | Manage users, farmer accounts, mentors (including expert consultation verification), articles, questions, products, mandi records, reports, and platform content. Admin privileges alone confer no agricultural expertise or consultation room join access |
 | Seller (future) | Potential marketplace account if seller and product management are approved |
 
 ## Feature requirements and acceptance
@@ -20,6 +21,8 @@ Indian farmers need reliable help identifying crop diseases and pests, choosing 
 5. **Farmer Questions and Agriculture Mentor Support.** Farmers submit questions and optional photos, and see their own history, guidance, and status. Assigned mentors review, respond, and update Pending, Under Review, Answered, or More Information Required. Guidance comes from qualified mentors or verified sources.
 6. **Farmer Profile and Farm Information.** Support personal details, location and district, preferred language, farm details, and cultivated crops. Use approved information to personalize advice, market information, and articles. Expand beyond MVP crop/district selection gradually.
 7. **Admin Dashboard.** Protect operational management of users, farmers, mentors, articles, questions, product information, mandi records, reports, and content through backend role checks.
+8. **Crop Bidding (फसल बोली).** Farmers publish crop lots (crop, variety, quantity, unit, location, quality description, optional secure photo, closing time) prefilled from their profile. Buyers submit private per-unit bids with terms. Farmers compare all active bids on one screen alongside clearly labelled Mandi Bhav references and manually choose any active bid (or none) — never auto-closing deals on deadline or highest rate. Accepting a bid creates an immutable `Deal` snapshot and closes the lot atomically.
+9. **Expert Video Consultation (विशेषज्ञ वीडियो परामर्श).** From any farmer question (even if answered by a mentor), farmers can browse verified Agriculture Mentors with expertise, language, availability slots, fee, and cancellation terms, explicitly consent to share selected question/photo/history context, confirm paid booking via server-verified payment callbacks, join private short-lived video calls (with rejoin on network drops), and receive post-call advice appended to the original question history without auto-closing the question.
 
 ## MVP release gate
 

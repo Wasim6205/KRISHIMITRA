@@ -14,7 +14,7 @@ Names below are implementation proposals, including field names, indexes, and th
 
 | Collection | Proposed fields and indexes |
 | --- | --- |
-| users | normalized login identifier (unique), passwordHash, role (farmer/mentor/admin), accountStatus. Add Seller only if approved |
+| users | normalized login identifier (unique), passwordHash, role (farmer/mentor/admin/buyer), accountStatus. Add Seller only if approved |
 | farmerProfiles | userId (unique), personal details, state, district, preferredLanguage, farmDetails, cropIds |
 | cropCases | farmerId, crop, location, description, secure imageRefs, status. Index farmerId and createdAt |
 | aiAssessments | caseId, provider, modelVersion, symptoms, possibleCauses, immediateActions, prevention, relevantOptions, precautions, sources, safetyStatus. Index caseId and createdAt |
@@ -26,6 +26,11 @@ Names below are implementation proposals, including field names, indexes, and th
 | sellers | Seller identity and verification evidence, plus public purchase information if used. Seller login is future scope |
 | orders | Future only. Buyer, verified seller, items, amounts, and payment/fulfilment references pending approved marketplace design |
 | auditLogs | actorId, action, resourceType/id, timestamp, and redacted change metadata. Index resource and timestamp |
+| cropLots | farmerId, crop, variety, quantity, unit, state, district, qualityDescription, imageRefs, closingAt, status (open/deal_confirmed/closed), acceptedBidId. Index status/closingAt and farmerId |
+| bids | lotId, buyerId, pricePerUnit, totalAmount (decimal-safe server calc), terms, status (active/accepted/rejected), createdAt. Index lotId/status and buyerId |
+| deals | lotId (unique), farmerId, buyerId, acceptedBidId, crop, quantity, unit, ratePerUnit, totalAmount, confirmedAt |
+| mentorProfiles | userId (unique), verifiedStatus, qualifications, expertiseCrops, languages, feeAmount, currency, availableSlots, cancellationPolicy |
+| consultations | questionId, farmerId, mentorId, slotStart, slotEnd, feeAmount, currency, sharedContextConsent, paymentRef, paymentStatus, bookingStatus, summaryRef |
 
 For mandi data, use a proposed source type enum of `official`, `buyer_offer`, `estimate`, and `sample`. Preserve original units, dates, and provenance. Require units, source, and date. For range-based records, validate min ≤ modal ≤ max when all three are supplied. Proposed normalization for non-range offers is to preserve the offer value separately and surface unavailable range data explicitly.
 
@@ -49,6 +54,8 @@ Paths below are relative to `/api/v1`. Responses expose public DTOs, omit passwo
 | GET /products; GET /products/:id | Crop/target filters → eligible verified product and seller information | Farmer UI; public reads are a proposed option |
 | GET/PATCH /admin/users/:id; PATCH /admin/questions/:id/assignment | Account operations or mentorId → safe account or assigned question | Admin |
 | GET /admin/reports; POST/PATCH /admin/:resource | Reports or resource-specific validated content → report data or saved record | Admin. Allowlist concrete resource routes for articles, products, mandi records and other approved content |
+| POST/GET /crop-lots; POST/GET /crop-lots/:id/bids; POST /crop-lots/:id/accept | Publish lot / list open lots; submit decimal-safe bid / view owner comparison or own bid; atomic transaction deal acceptance | Farmer owner for lot creation & accept; Buyer for browsing & bidding (self-bid blocked) |
+| GET /experts; GET /experts/:id/slots; POST /questions/:id/consultations; POST /consultations/:id/join; POST /consultations/:id/summary | Verified experts & slots; time-limited reservation + server-verified payment confirmation; short-lived video token; post-call advice into question history | Farmer owner & verified Mentor participant only (Admin excluded from call rooms) |
 
 Choose login identifier, JWT session transport and expiry before implementing auth. Provision Mentor/Admin via a protected workflow. Validate image type/size and ownership server-side, grant scoped image access, and avoid logging sensitive farmer data. Treat provider failures and uncertain AI assessments as explicit states. Keep sample data and live data distinct. Version or explain breaking changes and verify migrations against existing data.
 

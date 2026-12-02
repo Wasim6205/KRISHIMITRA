@@ -9,9 +9,13 @@ Use this file with the other five project docs to resume implementation. The cur
 | Product | KrishiMitra, AI-Powered Farmer Advisory & Market Information Hub for Indian farmers |
 | Confirmed baseline | Purchased MERN Stack and MongoDB Atlas packs, modular monolith, premium farmer-friendly UI, original hackathon MVP before advanced AI |
 | Adopted decisions (Slice 1) | Login identifier: normalized 10-digit Indian mobile or lowercase email (`identifier` + `identifierType`); Auth transport: Bearer JWT (`Authorization: Bearer <token>`, default `7d` expiry via `JWT_EXPIRES_IN`); Frontend state: React Context API (`AuthContext`, `LanguageContext`) + React Hook Form + Zod; UI: Tailwind + shadcn-style primitives + Lucide React + Framer Motion (`prefers-reduced-motion` respected) + EN/HI-friendly bilingual toggle |
-| Open decisions | AI and storage providers (Cloudinary/equivalent), mandi source access/licensing (AGMARKNET/data.gov.in), weather need (Open-Meteo), deployment hosts, marketplace and revenue model |
-| Implementation status | **Slice 1 (Accounts & Roles) COMPLETE** (2026-12-02) |
-| Next action | Begin Slice 2: Farmer Crop & District Profile (`farmerProfiles` collection, `GET/PATCH /api/v1/farmer/profile`, interactive profile screen) |
+| Open decisions | AI and storage providers (Cloudinary/equivalent), mandi source access/licensing (AGMARKNET/data.gov.in), weather need (Open-Meteo), deployment hosts, marketplace and revenue model; **New (2026-12-02):** exact buyer verification, payment/transport/partial sales & dispute rules for Crop Bidding; video & payment providers, fee/cancellation/no-show/refund policy for Expert Video Consultation |
+| Implementation status | **Slice 1 (Accounts & Roles) COMPLETE** & **Slice 2 (Crop & District Profile) COMPLETE** (2026-12-02). |
+| Next action | Begin Slice 3: Curated Crop Care Articles (`knowledgeArticles`, category/crop search, reading view) |
+
+## Feature intake log
+- **2026-12-02 — Crop Bidding (फसल बोली) (`CROP_BIDDING.md`):** Farmers publish crop lots with profile crop/district prefill & optional secure photos; Buyers (`buyer` role, isolated from Crop Protection Store sellers) place per-unit bids with server decimal-safe total calculation; Farmer compares bids alongside labelled Mandi Bhav reference and manually confirms any active bid (no auto-accept on deadline or highest rate) in an atomic transaction creating an immutable `Deal`. Dependencies: Auth + Buyer role, Farmer Profile (Slice 2), Secure Image Upload (Slice 4), Sample Mandi Bhav (Slice 6). Scheduled as Roadmap Slice 8.
+- **2026-12-02 — Expert Video Consultation (विशेषज्ञ वीडियो परामर्श) (`EXPERT_VIDEO_CONSULTATION.md`):** From any farmer question (even answered ones), farmers browse verified Agriculture Mentors (specialties, crops, languages, slots, fee, cancellation terms), consent to sharing specific question/photo/history context, confirm paid reservation via idempotent server payment verification, join private short-lived video calls (with rejoin; Admin excluded), and receive post-call advice appended to question history without auto-closing the question. Dependencies: Auth + Mentor Verification (Slices 1, 5), Farmer Profile language preference (Slice 2), Farmer Questions & Photos (Slices 4, 5), optional Crop Doctor context (Slice 7). Scheduled as Roadmap Slice 9.
 
 ## Delivery log
 
@@ -27,6 +31,19 @@ Use this file with the other five project docs to resume implementation. The cur
   - `npm --prefix client run build`: Vite production build passed.
 - **Unresolved dependencies:** Production MongoDB Atlas `MONGODB_URI` & `JWT_SECRET` in `server/.env` (only `.env.example` committed).
 - **Next step:** Implement Slice 2 (Crop & District Profile).
+
+### 2026-12-02 — Slice 2: Crop & District Profile + Roadmap Feature Intake
+- **Status:** Complete and verified.
+- **Files / Contracts added:**
+  - Docs: Recorded Crop Bidding (`CROP_BIDDING.md`) as Slice 8 and Expert Video Consultation (`EXPERT_VIDEO_CONSULTATION.md`) as Slice 9 across `IMPLEMENTATION_ROADMAP.md`, `PRODUCT_REQUIREMENTS.md`, `SYSTEM_ARCHITECTURE.md`, `UI_UX.md`, and `MEMORY_CONTEXT.md`.
+  - Backend (`server/`): `src/models/FarmerProfile.js`, `src/validators/farmerProfile.validator.js`, `src/services/farmerProfile.service.js`, `src/controllers/farmerProfile.controller.js`, `src/routes/farmer.routes.js`, `src/routes/index.js`, `tests/farmerProfile.test.js`.
+  - Frontend (`client/`): `src/lib/indiaAgriCatalog.js`, `src/pages/FarmerProfilePage.jsx`, updated `src/pages/DashboardPage.jsx`, `src/components/layout/Navbar.jsx`, `src/App.jsx`, `src/test/FarmerProfile.test.jsx`.
+- **Migrations:** Added `farmerProfiles` collection with unique `userId` index and `{ state, district }` index.
+- **Tests & Results:**
+  - `npm --prefix server test`: 13/13 passed (`auth.test.js` 9/9 + `farmerProfile.test.js` 4/4).
+  - `npm --prefix client test`: 5/5 passed (`AuthFlow.test.jsx` 4/4 + `FarmerProfile.test.jsx` 1/1).
+  - `npm --prefix client run build`: Vite production build passed.
+- **Next step:** Implement Slice 3 (Curated Crop Care Knowledge Hub).
 
 After each slice, record the date, feature, status, files or contracts changed, migrations, tests and results, unresolved dependencies, and next step. Record newly supplied features with their acceptance criteria and whether they supersede earlier decisions. Update companion docs together with verified changes. Keep credentials and personal farmer data out of handoff notes.
 

@@ -1,9 +1,12 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
+  ArrowRight,
   BookOpen,
   CheckCircle2,
   ClipboardList,
+  Gavel,
   Lock,
   MapPin,
   MessageSquareHeart,
@@ -11,9 +14,11 @@ import {
   ShieldX,
   ShoppingBag,
   Sparkles,
+  Sprout,
   Stethoscope,
   TrendingUp,
   UserCheck,
+  Video,
   X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -28,10 +33,10 @@ const WORKSPACE_MODULES = [
     id: 'profile',
     title: 'Crop & District Profile',
     hiTitle: 'फसल और जिला प्रोफ़ाइल',
-    slice: 'Next: Slice 2',
-    status: 'upcoming',
+    slice: 'Slice 2 • LIVE',
+    livePath: '/profile',
     icon: MapPin,
-    summary: 'Save your state, district, preferred language, and cultivated crops to personalize guidance and mandi prices.',
+    summary: 'Save your state, district, preferred language, and cultivated crops to personalize guidance, mandi prices, and crop lot listings.',
     roles: ['farmer']
   },
   {
@@ -39,7 +44,6 @@ const WORKSPACE_MODULES = [
     title: 'Farming Knowledge Hub',
     hiTitle: 'कृषि ज्ञान केंद्र',
     slice: 'Slice 3',
-    status: 'upcoming',
     icon: BookOpen,
     summary: 'Search reviewed, trustworthy crop-care, soil fertility, water management, and seasonal farming articles.',
     roles: ['farmer', 'mentor', 'admin']
@@ -49,7 +53,6 @@ const WORKSPACE_MODULES = [
     title: 'Farmer Questions & Mentor Support',
     hiTitle: 'किसान प्रश्न और विशेषज्ञ सहायता',
     slice: 'Slices 4 & 5',
-    status: 'upcoming',
     icon: MessageSquareHeart,
     summary: 'Submit crop questions with optional photos and track Pending, Under Review, More Info Required, and Answered states.',
     roles: ['farmer', 'mentor', 'admin']
@@ -59,7 +62,6 @@ const WORKSPACE_MODULES = [
     title: 'All-India Mandi Bhav',
     hiTitle: 'अखिल भारतीय मंडी भाव',
     slice: 'Slice 6 (Sample)',
-    status: 'upcoming',
     icon: TrendingUp,
     summary: 'Compare crop varieties and markets with transparent min, modal, and max prices, units, dates, and sample vs official labels.',
     roles: ['farmer', 'mentor', 'admin']
@@ -69,17 +71,33 @@ const WORKSPACE_MODULES = [
     title: 'AI Crop Doctor & Chat',
     hiTitle: 'AI क्रॉप डॉक्टर और चैट',
     slice: 'Slice 7',
-    status: 'upcoming',
     icon: Stethoscope,
     summary: 'Upload leaf/plant photos for preliminary symptom insights, precautions, follow-up chat, and expert escalation.',
     roles: ['farmer']
   },
   {
+    id: 'bidding',
+    title: 'Crop Bidding (फसल बोली)',
+    hiTitle: 'फसल बोली — मेरी फसल बेचें',
+    slice: 'Slice 8',
+    icon: Gavel,
+    summary: 'Publish your crop lot with district & photo, compare private buyer bids side-by-side against Mandi reference, and manually confirm your Deal.',
+    roles: ['farmer', 'buyer']
+  },
+  {
+    id: 'video',
+    title: 'Expert Video Consultation',
+    hiTitle: 'विशेषज्ञ वीडियो परामर्श',
+    slice: 'Slice 9',
+    icon: Video,
+    summary: 'Book a private video session with a verified Agriculture Mentor from any unresolved question with explicit context sharing & post-call advice.',
+    roles: ['farmer', 'mentor']
+  },
+  {
     id: 'store',
     title: 'Crop Protection Store',
     hiTitle: 'फसल सुरक्षा स्टोर',
-    slice: 'Slice 9',
-    status: 'upcoming',
+    slice: 'Slice 11',
     icon: ShoppingBag,
     summary: 'Explore verified crop/target product suitability, active ingredients, safety precautions, and verified seller links.',
     roles: ['farmer', 'admin']
@@ -89,11 +107,38 @@ const WORKSPACE_MODULES = [
 export function DashboardPage() {
   const { user } = useAuth();
   const { lang } = useLanguage();
+  const navigate = useNavigate();
   const prefersReducedMotion = useReducedMotion();
 
   const [roleChecks, setRoleChecks] = useState(null);
   const [checkingRoles, setCheckingRoles] = useState(false);
   const [selectedModule, setSelectedModule] = useState(null);
+  const [farmerProfileState, setFarmerProfileState] = useState({
+    loading: user.role === 'farmer',
+    profile: null,
+    isComplete: false
+  });
+
+  useEffect(() => {
+    if (user.role !== 'farmer') return;
+    let active = true;
+    apiRequest('/farmer/profile')
+      .then((res) => {
+        if (!active) return;
+        setFarmerProfileState({
+          loading: false,
+          profile: res.data.profile,
+          isComplete: res.data.isComplete
+        });
+      })
+      .catch(() => {
+        if (!active) return;
+        setFarmerProfileState({ loading: false, profile: null, isComplete: false });
+      });
+    return () => {
+      active = false;
+    };
+  }, [user.role]);
 
   const runLiveRoleVerification = async () => {
     setCheckingRoles(true);
@@ -123,8 +168,8 @@ export function DashboardPage() {
       title: lang === 'hi' ? 'किसान कार्यक्षेत्र (Farmer Workspace)' : 'Farmer Workspace',
       desc:
         lang === 'hi'
-          ? 'आपका खाता सक्रिय है। अगला चरण: अपनी फसल और जिले की जानकारी जोड़ना (Slice 2)।'
-          : 'Your account is active. Next up in the roadmap: Crop & District Profile setup (Slice 2).',
+          ? 'आपका खाता सक्रिय है। अपनी फसल और जिला प्रोफ़ाइल अपडेट करें ताकि सलाह और मंडी भाव आपके अनुसार दिखें।'
+          : 'Your farmer workspace is active. Keep your crop and district profile updated to personalize guidance, mandi prices, and future crop lot listings.',
       badge: 'Farmer Role Active'
     },
     mentor: {
@@ -155,7 +200,7 @@ export function DashboardPage() {
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge className="border-white/20 bg-white/15 text-white">
                       <Sparkles className="h-3.5 w-3.5" />
-                      <span>Slice 1 Verified</span>
+                      <span>Slices 1 & 2 Active</span>
                     </Badge>
                     <Badge className="border-amber-300/30 bg-amber-400/20 text-amber-100">
                       <UserCheck className="h-3.5 w-3.5" />
@@ -193,6 +238,59 @@ export function DashboardPage() {
             </CardContent>
           </Card>
         </motion.div>
+
+        {/* Farmer Crop & District Profile Live Summary Card */}
+        {user.role === 'farmer' && (
+          <Card className="border-krishi-300/80 bg-white shadow-sm">
+            <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-krishi-100 text-krishi-700">
+                  <Sprout className="h-5 w-5" />
+                </div>
+                <div>
+                  <CardTitle className="flex flex-wrap items-center gap-2">
+                    <span>{lang === 'hi' ? 'मेरी फसल और जिला प्रोफ़ाइल' : 'My Crop & District Profile'}</span>
+                    <Badge variant={farmerProfileState.isComplete ? 'default' : 'harvest'}>
+                      {farmerProfileState.isComplete ? 'Saved' : 'Setup Needed'}
+                    </Badge>
+                  </CardTitle>
+                  <CardDescription>
+                    {farmerProfileState.loading
+                      ? 'Loading your saved farm location and crops...'
+                      : farmerProfileState.isComplete && farmerProfileState.profile
+                        ? `${farmerProfileState.profile.district}, ${farmerProfileState.profile.state}`
+                        : 'Select your state, district, and crops to personalize KrishiMitra.'}
+                  </CardDescription>
+                </div>
+              </div>
+
+              <Link to="/profile">
+                <Button className="gap-2">
+                  <span>{farmerProfileState.isComplete ? 'Edit Farm Profile' : 'Set Crop & District'}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </CardHeader>
+
+            {farmerProfileState.profile && (
+              <CardContent className="pt-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  {farmerProfileState.profile.crops.map((crop) => (
+                    <Badge key={crop} variant="outline" className="bg-krishi-50/70 px-3 py-1 text-krishi-900">
+                      <Sprout className="h-3 w-3 text-krishi-700" />
+                      <span>{crop}</span>
+                    </Badge>
+                  ))}
+                  {farmerProfileState.profile.farmSizeAcres && (
+                    <Badge variant="muted">
+                      {farmerProfileState.profile.farmSizeAcres} Acres
+                    </Badge>
+                  )}
+                </div>
+              </CardContent>
+            )}
+          </Card>
+        )}
 
         {/* Interactive Backend Role Guard Verifier */}
         <Card className="border-krishi-200/80">
@@ -249,7 +347,7 @@ export function DashboardPage() {
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-lg font-bold text-krishi-900">
               <ClipboardList className="h-5 w-5 text-krishi-700" />
-              <span>KrishiMitra Modules (Click any module to inspect)</span>
+              <span>KrishiMitra Modules (Click any module to open or inspect)</span>
             </h2>
           </div>
 
@@ -257,20 +355,21 @@ export function DashboardPage() {
             {WORKSPACE_MODULES.map((mod) => {
               const Icon = mod.icon;
               const accessibleToRole = mod.roles.includes(user.role);
+              const isLiveForUser = Boolean(mod.livePath && accessibleToRole);
               return (
                 <motion.button
                   key={mod.id}
                   type="button"
                   whileHover={prefersReducedMotion ? undefined : { y: -2 }}
                   whileTap={prefersReducedMotion ? undefined : { scale: 0.99 }}
-                  onClick={() => setSelectedModule(mod)}
+                  onClick={() => (isLiveForUser ? navigate(mod.livePath) : setSelectedModule(mod))}
                   className="group rounded-2xl border border-border bg-white p-5 text-left shadow-sm transition-all hover:border-krishi-400 hover:shadow-md"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-krishi-100 text-krishi-700 transition-colors group-hover:bg-krishi-700 group-hover:text-white">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <Badge variant="muted">{mod.slice}</Badge>
+                    <Badge variant={isLiveForUser ? 'default' : 'muted'}>{mod.slice}</Badge>
                   </div>
                   <h3 className="mt-4 text-base font-bold text-foreground">
                     {lang === 'hi' ? mod.hiTitle : mod.title}
@@ -279,10 +378,12 @@ export function DashboardPage() {
                     {mod.summary}
                   </p>
                   <div className="mt-4 flex items-center justify-between text-xs font-semibold">
-                    <span className="text-krishi-700">Inspect module details →</span>
+                    <span className="text-krishi-700">
+                      {isLiveForUser ? 'Open live screen →' : 'Inspect module details →'}
+                    </span>
                     {!accessibleToRole && (
                       <span className="inline-flex items-center gap-1 text-muted-foreground">
-                        <Lock className="h-3 w-3" /> Farmer-focused
+                        <Lock className="h-3 w-3" /> Role-scoped
                       </span>
                     )}
                   </div>
@@ -340,7 +441,7 @@ export function DashboardPage() {
               </p>
 
               <div className="mt-5 rounded-xl bg-krishi-50 p-3.5 text-xs text-krishi-900">
-                <strong>Delivery Status:</strong> Scheduled sequentially after Slice 1 (Accounts & Roles) so every slice ships with full backend validation, authorization, and automated tests.
+                <strong>Delivery Status:</strong> Tracked in the KrishiMitra roadmap with full validation, role-based authorization, and automated tests.
               </div>
 
               <div className="mt-5 flex justify-end">

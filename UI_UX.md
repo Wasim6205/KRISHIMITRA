@@ -14,6 +14,8 @@ Design mobile-first for phones, tablets, and desktops. Use Hindi-friendly langua
 - **Crop Doctor and chat.** Crop selection, photo capture/upload, plain-language description, and follow-up chat. Show symptoms, possible causes, immediate steps, prevention, precautions and sources in readable groups. Make uncertainty, requests for more information, and expert escalation easy to find.
 - **Crop Protection Store.** Expose verified crop and target suitability, product and seller details, safety information, and verified external purchase links. Add checkout interactions only after approval and the marketplace prerequisites.
 - **Admin.** Readable operational tables, filters, confirmations, and success/failure feedback. Restrict controls by role and pair visibility rules with backend enforcement.
+- **Crop Bidding (फसल बोली).** "Sell My Crop" (`मेरी फसल बेचें`) flow from Farmer workspace and "Browse Crop Lots" (`फसल देखें`) flow for Buyers. Side-by-side bid comparison showing per-unit rate, quantity, server-calculated total, buyer terms, and clearly labelled Mandi reference; explicit confirmation modal before locking a `Deal`.
+- **Expert Video Consultation (विशेषज्ञ वीडियो परामर्श).** "Consult Expert on Video" (`विशेषज्ञ से वीडियो परामर्श लें`) trigger inside Question Detail, verified expert cards with language/fee/slot selector, explicit data-sharing consent checklist, camera/network recovery & rejoin controls, and post-call advice appended to the question timeline.
 
 ## Mandatory delivery workflow
 

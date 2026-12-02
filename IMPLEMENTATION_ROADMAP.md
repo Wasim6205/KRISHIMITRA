@@ -11,10 +11,12 @@ This slice order is proposed. The original hackathon baseline must work reliably
 | 5. Mentor workflow | Assigned question queue, mentor answers and statuses, farmer updates, and the admin controls needed for assignment. Test role boundaries, assignment restrictions and response visibility |
 | 6. Sample mandi list | Date, source, unit and explicit sample labels. Test rendering, filtering and clear distinction from live information. Run all MVP tests and demonstrate the connected baseline |
 | 7. AI Crop Doctor and chat | Implement assessment and follow-up as sequential slices. Verify provenance, uncertainty, escalation, provider errors and private case access. Keep keys server-side |
-| 8. Mandi expansion | Add location, crop, variety, market and date filters and eligible source integrations. Verify provenance, data access/licensing, unit/date display, and grade evidence |
-| 9. Product discovery | Verified crop/target catalog, sourced usage and safety information, and verified purchase links. Gate live checkout on seller verification, legal compliance, payment and fulfilment decisions |
-| 10. Knowledge and farm profile expansion | Add regional/language organization, broader articles, farm details and approved personalization in separate slices |
-| 11. Admin expansion and release | Complete agreed management and reporting slices. Verify all roles, connected services, data, responsive layouts, and deployment configuration. Run the final regression suite |
+| 8. Crop Bidding (फसल बोली) | Buyer role login (isolated from store sellers), CropLot publishing with farmer profile crop/district prefill and secure photos, decimal-safe Bid submission, side-by-side comparison with sample/live Mandi Bhav reference, and transactional Deal confirmation without auto-accept. Verify owner-only accept, self-bid block, deadline cutoff, lower-rate bid acceptance, and concurrent accept idempotency |
+| 9. Expert Video Consultation | Verified Agriculture Mentor profiles & Admin eligibility verification, slot & fee preview, explicit sharing consent per questionId, reservation/payment webhook idempotency, short-lived participant-only video join tokens with rejoin, and idempotent post-call summary linked to question history. Verify consent scoping, double-booking guard, unauthorized 3rd-party join block, and preserved free Q&A |
+| 10. Mandi expansion | Add location, crop, variety, market and date filters and eligible source integrations. Verify provenance, data access/licensing, unit/date display, and grade evidence |
+| 11. Product discovery | Verified crop/target catalog, sourced usage and safety information, and verified purchase links. Gate live checkout on seller verification, legal compliance, payment and fulfilment decisions |
+| 12. Knowledge and farm profile expansion | Add regional/language organization, broader articles, farm details and approved personalization in separate slices |
+| 13. Admin expansion and release | Complete agreed management and reporting slices. Verify all roles, connected services, data, responsive layouts, and deployment configuration. Run the final regression suite |
 
 ## Feature intake and release checks
 
