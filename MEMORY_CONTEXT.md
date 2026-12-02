@@ -45,6 +45,19 @@ Use this file with the other five project docs to resume implementation. The cur
   - `npm --prefix client run build`: Vite production build passed.
 - **Next step:** Implement Slice 3 (Curated Crop Care Knowledge Hub).
 
+### 2026-12-02 — Mobile-First UI Redesign (`MOBILE_FIRST_UI_REDESIGN.md`)
+- **Status:** Complete and verified.
+- **Changes:**
+  - Applied `#15583F` primary green, `#FAF9F5` warm background, `#FFFFFF` surfaces, `#18251E` ink, `16px` mobile base typography, and Devanagari fallback across `client/tailwind.config.js` and `client/src/index.css`.
+  - Added `Field` (`FieldLabel`, `FieldError`) and `Sheet` UI primitives (`client/src/components/ui/field.jsx`, `client/src/components/ui/sheet.jsx`) and `48px` primary `Button` height.
+  - Built `AppShell.jsx` with a compact header (`Navbar.jsx`), 4-item mobile Bottom Navigation Bar (`Home`, `Farm`, `More`, `Account`) with permanent labels and `pb-24` clearance, desktop left rail + optional right context rail, `More Services` sheet (`servicesCatalog.js`), and `Account` sheet (holding role badge, identifier, language toggle, and Sign Out).
+  - Cleaned `DashboardPage.jsx` to remove dev slice labels, role-test widgets, and tall gradient banners; kept one-line greeting, live saved farm summary or single setup CTA, and compact upcoming services list.
+  - Updated `FarmerProfilePage.jsx`, `AuthPage.jsx`, and `LandingPage.jsx` with full `हिन्दी` / `English` translation and inline `FieldError` placement.
+- **Tests & Results:**
+  - `npm --prefix client test`: 5/5 passed (`AuthFlow.test.jsx`, `FarmerProfile.test.jsx`).
+  - `npm --prefix client run build`: Vite production build passed.
+  - `npm --prefix server test`: 13/13 regression tests passed.
+
 After each slice, record the date, feature, status, files or contracts changed, migrations, tests and results, unresolved dependencies, and next step. Record newly supplied features with their acceptance criteria and whether they supersede earlier decisions. Update companion docs together with verified changes. Keep credentials and personal farmer data out of handoff notes.
 
 ## Mandatory delivery workflow

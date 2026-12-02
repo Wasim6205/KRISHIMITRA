@@ -4,32 +4,36 @@
 
 @layer base {
   :root {
-    --background: 60 20% 98%;
-    --foreground: 136 24% 9%;
+    --background: 48 33% 97%; /* #FAF9F5 */
+    --foreground: 147 21% 12%; /* #18251E */
     --card: 0 0% 100%;
-    --card-foreground: 136 24% 9%;
-    --primary: 144 64% 24%;
-    --primary-foreground: 60 20% 98%;
-    --secondary: 138 30% 93%;
-    --secondary-foreground: 144 64% 20%;
-    --muted: 48 18% 93%;
-    --muted-foreground: 140 10% 38%;
-    --accent: 43 92% 90%;
-    --accent-foreground: 32 82% 28%;
-    --destructive: 0 72% 48%;
+    --card-foreground: 147 21% 12%;
+    --primary: 158 61% 21%; /* #15583F */
+    --primary-foreground: 48 33% 98%;
+    --secondary: 145 20% 93%;
+    --secondary-foreground: 158 61% 18%;
+    --muted: 45 18% 93%;
+    --muted-foreground: 148 11% 36%;
+    --accent: 43 78% 92%;
+    --accent-foreground: 35 76% 27%;
+    --destructive: 0 72% 45%;
     --destructive-foreground: 0 0% 98%;
-    --border: 138 16% 86%;
-    --input: 138 16% 82%;
-    --ring: 144 64% 28%;
-    --radius: 0.875rem;
+    --border: 42 16% 87%;
+    --input: 42 16% 81%;
+    --ring: 158 61% 24%;
+    --radius: 0.75rem;
   }
 
   * {
     @apply border-border;
   }
 
+  html {
+    font-size: 16px;
+  }
+
   body {
-    @apply bg-background text-foreground font-sans;
+    @apply bg-[#FAF9F5] text-[#18251E] font-sans text-base leading-relaxed overflow-x-hidden;
   }
 
   button:focus-visible,
@@ -39,9 +43,4 @@
   textarea:focus-visible {
     @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
   }
-}
-
-.agri-grid-bg {
-  background-image: radial-gradient(rgba(22, 101, 52, 0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
 }

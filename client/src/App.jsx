@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { LanguageProvider } from './context/LanguageContext';
@@ -12,9 +12,12 @@ import { UnauthorizedPage } from './pages/UnauthorizedPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 export function AppRoutes() {
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [servicesOpen, setServicesOpen] = useState(false);
+
   return (
-    <div className="min-h-screen flex flex-col">
-      <Navbar />
+    <div className="min-h-screen flex flex-col bg-[#FAF9F5]">
+      <Navbar onOpenAccount={() => setAccountOpen(true)} />
       <main className="flex-1">
         <Routes>
           <Route path="/" element={<LandingPage />} />
@@ -23,7 +26,12 @@ export function AppRoutes() {
             path="/dashboard"
             element={
               <ProtectedRoute>
-                <DashboardPage />
+                <DashboardPage
+                  accountOpen={accountOpen}
+                  setAccountOpen={setAccountOpen}
+                  servicesOpen={servicesOpen}
+                  setServicesOpen={setServicesOpen}
+                />
               </ProtectedRoute>
             }
           />
@@ -31,7 +39,12 @@ export function AppRoutes() {
             path="/profile"
             element={
               <ProtectedRoute allowedRoles={['farmer']}>
-                <FarmerProfilePage />
+                <FarmerProfilePage
+                  accountOpen={accountOpen}
+                  setAccountOpen={setAccountOpen}
+                  servicesOpen={servicesOpen}
+                  setServicesOpen={setServicesOpen}
+                />
               </ProtectedRoute>
             }
           />

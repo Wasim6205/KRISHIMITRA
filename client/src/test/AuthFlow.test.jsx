@@ -18,35 +18,34 @@ function renderAt(route = '/') {
   );
 }
 
-describe('Slice 1 Frontend Interactive UI & Auth Flows', () => {
+describe('Mobile-First Interactive UI & Auth Flows', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();
   });
 
-  it('renders interactive landing page preview tabs and switches content', async () => {
+  it('renders landing page preview tabs and switches to clearly labelled sample mandi rows', async () => {
     renderAt('/');
     expect(screen.getByText(/Your Trusted Digital Krishi Companion/i)).toBeInTheDocument();
 
-    // Switch to Mandi Bhav preview tab
     fireEvent.click(screen.getByRole('button', { name: /Mandi Bhav/i }));
     expect(await screen.findByText(/SAMPLE DATA/i)).toBeInTheDocument();
     expect(screen.getByText(/Lasalgaon, Nashik/i)).toBeInTheDocument();
 
-    // Filter mandi preview by Wheat
     fireEvent.click(screen.getByRole('button', { name: 'Wheat' }));
     expect(screen.getByText(/Sehore Mandi/i)).toBeInTheDocument();
     expect(screen.queryByText(/Lasalgaon, Nashik/i)).not.toBeInTheDocument();
   });
 
-  it('toggles Hindi-friendly bilingual labels cleanly', () => {
+  it('toggles Hindi labels across navigation and content', () => {
     renderAt('/');
     const toggleBtn = screen.getByRole('button', { name: /Toggle language/i });
     fireEvent.click(toggleBtn);
     expect(screen.getByText(/आपका भरोसेमंद डिजिटल कृषि साथी/)).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /लॉग इन करें/i }).length).toBeGreaterThan(0);
   });
 
-  it('shows live identifier validation and password strength checks on register page', async () => {
+  it('shows live identifier validation on register page', async () => {
     renderAt('/auth?mode=register');
 
     const idInput = screen.getByLabelText(/Mobile Number or Email/i);
@@ -57,10 +56,59 @@ describe('Slice 1 Frontend Interactive UI & Auth Flows', () => {
     expect(await screen.findByText(/Valid Email/i)).toBeInTheDocument();
   });
 
-  it('redirects unauthenticated /dashboard access to /auth?mode=login', async () => {
+  it('redirects unauthenticated /dashboard access to login', async () => {
     renderAt('/dashboard');
     await waitFor(() => {
-      expect(screen.getByText(/Welcome Back to KrishiMitra/i)).toBeInTheDocument();
+      expect(screen.getByText(/Sign In to KrishiMitra/i)).toBeInTheDocument();
     });
+  });
+
+  it('shows clean farmer dashboard without developer slice badges and supports bottom sheets', async () => {
+    localStorage.setItem('krishimitra_token', 'fake-jwt');
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url) => {
+        if (url.endsWith('/auth/me')) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              data: {
+                user: {
+                  id: 'u1',
+                  name: 'Ramesh',
+                  identifier: '9876543210',
+                  role: 'farmer',
+                  preferredLanguage: 'en'
+                }
+              }
+            })
+          };
+        }
+        if (url.endsWith('/farmer/profile')) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              data: { profile: null, isComplete: false, preferredLanguage: 'en' }
+            })
+          };
+        }
+        return { ok: false, status: 404, json: async () => ({ error: {} }) };
+      })
+    );
+
+    renderAt('/dashboard');
+
+    expect(await screen.findByText(/Namaste, Ramesh/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Select Crop & District/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Verify My Role Access/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Slices 1 & 2/i)).not.toBeInTheDocument();
+
+    // Open Account sheet from bottom/nav
+    fireEvent.click(screen.getAllByRole('button', { name: /Account/i })[0]);
+    expect(await screen.findByText('9876543210')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Sign Out/i })).toBeInTheDocument();
   });
 });

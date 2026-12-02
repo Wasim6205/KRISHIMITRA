@@ -6,13 +6,13 @@ import { LanguageProvider } from '../context/LanguageContext';
 import { AuthProvider } from '../context/AuthContext';
 import { AppRoutes } from '../App';
 
-describe('Slice 2 Interactive Farmer Crop & District Profile UI', () => {
+describe('Mobile-First Farmer Crop & District Profile UI', () => {
   beforeEach(() => {
     localStorage.clear();
     vi.restoreAllMocks();
   });
 
-  it('loads, edits, saves, and validates Crop & District Profile for signed-in farmer', async () => {
+  it('loads, validates inline errors, and saves Crop & District Profile', async () => {
     localStorage.setItem('krishimitra_token', 'fake-jwt');
 
     const fetchMock = vi.fn(async (url, opts) => {
@@ -71,14 +71,14 @@ describe('Slice 2 Interactive Farmer Crop & District Profile UI', () => {
       </LanguageProvider>
     );
 
-    expect(await screen.findByText(/My Crop & District Profile/i)).toBeInTheDocument();
+    const saveBtn = await screen.findByRole('button', { name: /Save Crop & District/i });
 
-    // Try saving before picking district/crops -> shows validation errors
-    fireEvent.click(screen.getByRole('button', { name: /Save Crop & District Profile/i }));
+    // Try saving before picking district/crops -> inline field errors
+    fireEvent.click(saveBtn);
     expect(await screen.findByText(/Select or enter your district/i)).toBeInTheDocument();
     expect(screen.getByText(/Select at least 1 crop/i)).toBeInTheDocument();
 
-    // Pick quick district Sehore and crop Wheat + custom crop Turmeric
+    // Pick quick district Sehore, crop Wheat, and custom crop Turmeric
     fireEvent.click(screen.getByRole('button', { name: 'Sehore' }));
     fireEvent.click(screen.getByRole('button', { name: /Wheat/i }));
     fireEvent.change(screen.getByPlaceholderText(/Add another crop/i), {
@@ -86,10 +86,9 @@ describe('Slice 2 Interactive Farmer Crop & District Profile UI', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /^Add$/i }));
 
-    // Save profile
-    fireEvent.click(screen.getByRole('button', { name: /Save Crop & District Profile/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Save Crop & District/i }));
     expect(
-      await screen.findByText(/Your crop and district profile has been saved!/i)
+      await screen.findByText(/Your crop and district profile has been saved./i)
     ).toBeInTheDocument();
 
     await waitFor(() => {
