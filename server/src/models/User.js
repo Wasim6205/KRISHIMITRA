@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-export const USER_ROLES = Object.freeze(['farmer', 'mentor', 'admin']);
+export const USER_ROLES = Object.freeze(['farmer', 'mentor', 'admin', 'buyer']);
 export const ACCOUNT_STATUSES = Object.freeze(['active', 'suspended', 'pending']);
 export const SUPPORTED_LANGUAGES = Object.freeze(['en', 'hi']);
 

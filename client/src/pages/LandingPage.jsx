@@ -1,18 +1,8 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  BookOpen,
-  CheckCircle2,
-  IndianRupee,
-  Leaf,
-  MessageSquareHeart,
-  Search,
-  Stethoscope,
-  TrendingUp
-} from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
+import { MaterialIcon } from '../components/ui/MaterialIcon';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 
@@ -21,15 +11,13 @@ const CROP_DOCTOR_DEMOS = {
     label: 'Wheat • गेहूँ',
     symptom: 'Orange-yellow powdery stripes along upper leaf blades',
     preliminary: 'Possible Yellow Rust — preliminary visual indicator only',
-    nextStep:
-      'Inspect lower leaves and consult your block Agriculture Mentor for confirmed treatment.'
+    nextStep: 'Inspect lower leaves and consult your block Agriculture Mentor.'
   },
   tomato: {
     label: 'Tomato • टमाटर',
     symptom: 'Dark concentric rings on older lower leaves with yellowing halo',
     preliminary: 'Possible Early Blight — requires field moisture & stem check',
-    nextStep:
-      'Remove severely spotted basal leaves and share a clear close-up photo with a mentor.'
+    nextStep: 'Remove spotted basal leaves and share a clear daylight photo with a mentor.'
   },
   onion: {
     label: 'Onion • प्याज़',
@@ -70,21 +58,9 @@ const MANDI_SAMPLE_ROWS = [
 ];
 
 const MENTOR_STEPS = [
-  {
-    id: 'pending',
-    title: 'Pending',
-    detail: 'Farmer submits a crop question with an optional photo.'
-  },
-  {
-    id: 'review',
-    title: 'Under Review',
-    detail: 'Assigned Agriculture Mentor inspects symptoms or requests a clearer photo.'
-  },
-  {
-    id: 'answered',
-    title: 'Answered',
-    detail: 'Qualified guidance and prevention steps appear in the farmer’s question history.'
-  }
+  { id: 'pending', title: 'Pending', detail: 'Farmer submits a crop question with an optional photo.' },
+  { id: 'review', title: 'Under Review', detail: 'Assigned Agriculture Mentor inspects symptoms or requests a clearer photo.' },
+  { id: 'answered', title: 'Answered', detail: 'Qualified guidance and prevention steps appear in question history.' }
 ];
 
 const KNOWLEDGE_SNIPPETS = [
@@ -118,22 +94,27 @@ export function LandingPage() {
   const cropDemo = CROP_DOCTOR_DEMOS[selectedCrop];
 
   const previewTabs = [
-    { id: 'doctor', label: lang === 'hi' ? 'फसल डॉक्टर' : 'Crop Doctor', icon: Stethoscope },
-    { id: 'mandi', label: lang === 'hi' ? 'मंडी भाव' : 'Mandi Bhav', icon: TrendingUp },
-    { id: 'mentor', label: lang === 'hi' ? 'मेंटर सलाह' : 'Mentor Q&A', icon: MessageSquareHeart },
-    { id: 'hub', label: lang === 'hi' ? 'खेती लेख' : 'Knowledge', icon: BookOpen }
+    { id: 'doctor', label: lang === 'hi' ? 'फसल डॉक्टर' : 'Crop Doctor', icon: 'photo_camera' },
+    { id: 'mandi', label: lang === 'hi' ? 'मंडी भाव' : 'Mandi Bhav', icon: 'storefront' },
+    { id: 'mentor', label: lang === 'hi' ? 'मेंटर सलाह' : 'Mentor Q&A', icon: 'forum' },
+    { id: 'hub', label: lang === 'hi' ? 'खेती लेख' : 'Knowledge', icon: 'menu_book' }
   ];
 
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] bg-[#FAF9F5]">
-      <section className="mx-auto max-w-6xl px-4 pb-12 pt-6 sm:px-6 sm:pt-12">
+    <div className="min-h-screen bg-surface pt-16">
+      <section className="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:px-6 sm:pt-12">
         <div className="grid items-start gap-8 lg:grid-cols-12">
           <div className="lg:col-span-6 space-y-5">
-            <h1 className="text-3xl font-bold tracking-tight text-[#18251E] sm:text-4xl sm:leading-tight">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-secondary-container px-3 py-1 font-label text-xs font-semibold text-on-secondary-fixed">
+              <MaterialIcon name="verified" filled className="text-[14px]" />
+              <span>{lang === 'hi' ? 'भारतीय किसानों का डिजिटल साथी' : 'Built for Indian Farmers'}</span>
+            </span>
+
+            <h1 className="text-[28px] font-bold leading-[38px] tracking-tight text-primary sm:text-[36px] sm:leading-[48px]">
               {t.heroTitle}
             </h1>
 
-            <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
+            <p className="max-w-xl text-[16px] leading-relaxed text-on-surface-variant">
               {t.heroSubtitle}
             </p>
 
@@ -142,7 +123,7 @@ export function LandingPage() {
                 <Link to="/dashboard" className="w-full sm:w-auto">
                   <Button className="w-full sm:w-auto">
                     <span>{t.openWorkspace}</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    <MaterialIcon name="arrow_forward" className="text-[18px]" />
                   </Button>
                 </Link>
               ) : (
@@ -150,7 +131,7 @@ export function LandingPage() {
                   <Link to="/auth?mode=register" className="w-full sm:w-auto">
                     <Button className="w-full sm:w-auto">
                       <span>{t.getStarted}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      <MaterialIcon name="arrow_forward" className="text-[18px]" />
                     </Button>
                   </Link>
                   <Link to="/auth?mode=login" className="w-full sm:w-auto">
@@ -163,26 +144,24 @@ export function LandingPage() {
             </div>
           </div>
 
-          {/* Interactive Preview Card */}
           <div className="lg:col-span-6">
-            <div className="overflow-hidden rounded-2xl border border-border bg-white">
-              <div className="border-b border-border bg-[#FAF9F5] p-3 sm:p-4">
+            <div className="overflow-hidden rounded-xl bg-surface-container-lowest shadow-sm">
+              <div className="bg-surface-container-low p-3 sm:p-4">
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {previewTabs.map((tab) => {
-                    const Icon = tab.icon;
                     const active = activePreview === tab.id;
                     return (
                       <button
                         key={tab.id}
                         type="button"
                         onClick={() => setActivePreview(tab.id)}
-                        className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold transition-colors ${
+                        className={`flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors ${
                           active
-                            ? 'bg-[#15583F] text-white'
-                            : 'border border-border bg-white text-[#18251E] hover:bg-[#F3F7F4]'
+                            ? 'bg-primary-container text-on-primary shadow-sm'
+                            : 'bg-surface-container-lowest text-on-surface hover:bg-surface-container'
                         }`}
                       >
-                        <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <MaterialIcon name={tab.icon} filled={active} className="text-[16px]" />
                         <span className="truncate">{tab.label}</span>
                       </button>
                     );
@@ -199,10 +178,10 @@ export function LandingPage() {
                           key={key}
                           type="button"
                           onClick={() => setSelectedCrop(key)}
-                          className={`min-h-[38px] rounded-lg border px-3 text-xs font-semibold transition-colors ${
+                          className={`min-h-[38px] rounded-full px-3.5 text-xs font-semibold transition-colors ${
                             selectedCrop === key
-                              ? 'border-[#15583F] bg-[#15583F] text-white'
-                              : 'border-border bg-[#FAF9F5] text-[#18251E]'
+                              ? 'bg-secondary-container text-on-secondary-fixed'
+                              : 'bg-surface-container text-on-surface-variant'
                           }`}
                         >
                           {item.label}
@@ -210,15 +189,10 @@ export function LandingPage() {
                       ))}
                     </div>
 
-                    <div className="rounded-xl border border-border bg-[#FAF9F5] p-4 space-y-2">
-                      <div className="flex items-start gap-2">
-                        <Leaf className="mt-0.5 h-4 w-4 shrink-0 text-[#15583F]" />
-                        <p className="text-sm text-[#18251E]">{cropDemo.symptom}</p>
-                      </div>
-                      <p className="text-sm font-semibold text-[#18251E]">
-                        {cropDemo.preliminary}
-                      </p>
-                      <p className="text-xs text-muted-foreground">{cropDemo.nextStep}</p>
+                    <div className="rounded-xl bg-surface-container-low p-4 space-y-2">
+                      <p className="text-sm text-on-surface">{cropDemo.symptom}</p>
+                      <p className="text-sm font-bold text-primary">{cropDemo.preliminary}</p>
+                      <p className="text-xs text-on-surface-variant">{cropDemo.nextStep}</p>
                     </div>
                   </div>
                 )}
@@ -232,10 +206,10 @@ export function LandingPage() {
                             key={crop}
                             type="button"
                             onClick={() => setSelectedMandiCrop(crop)}
-                            className={`min-h-[36px] rounded-lg px-3 text-xs font-semibold transition-colors ${
+                            className={`min-h-[36px] rounded-full px-3 text-xs font-semibold transition-colors ${
                               selectedMandiCrop === crop
-                                ? 'bg-[#15583F] text-white'
-                                : 'bg-[#FAF9F5] border border-border text-[#18251E]'
+                                ? 'bg-primary-container text-on-primary'
+                                : 'bg-surface-container text-on-surface-variant'
                             }`}
                           >
                             {crop}
@@ -249,22 +223,19 @@ export function LandingPage() {
                       {filteredMandi.map((row) => (
                         <div
                           key={`${row.crop}-${row.market}`}
-                          className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-[#FAF9F5] p-3"
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface-container-low p-3"
                         >
                           <div>
-                            <p className="text-sm font-bold text-[#18251E]">
+                            <p className="text-sm font-bold text-on-surface">
                               {row.crop} • {row.market}
                             </p>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-xs text-on-surface-variant">
                               {row.variety} • {row.date}
                             </p>
                           </div>
                           <div className="text-right">
-                            <p className="inline-flex items-center text-sm font-bold text-[#15583F]">
-                              <IndianRupee className="h-3.5 w-3.5" />
-                              {row.modal}/qtl
-                            </p>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-sm font-bold text-primary">₹{row.modal}/qtl</p>
+                            <p className="text-xs text-on-surface-variant">
                               Min ₹{row.min} • Max ₹{row.max}
                             </p>
                           </div>
@@ -282,23 +253,21 @@ export function LandingPage() {
                           key={step.id}
                           type="button"
                           onClick={() => setMentorStepIndex(idx)}
-                          className={`min-h-[48px] rounded-xl border p-2.5 text-left transition-colors ${
+                          className={`min-h-[44px] rounded-lg p-2.5 text-left text-xs font-bold transition-colors ${
                             mentorStepIndex === idx
-                              ? 'border-[#15583F] bg-[#15583F] text-white'
-                              : 'border-border bg-white text-[#18251E]'
+                              ? 'bg-primary-container text-on-primary'
+                              : 'bg-surface-container-low text-on-surface'
                           }`}
                         >
-                          <span className="block text-xs font-bold">{step.title}</span>
+                          {step.title}
                         </button>
                       ))}
                     </div>
-
-                    <div className="rounded-xl border border-border bg-[#FAF9F5] p-4 space-y-1.5">
-                      <div className="flex items-center gap-2 text-sm font-bold text-[#18251E]">
-                        <CheckCircle2 className="h-4 w-4 text-[#15583F]" />
-                        <span>{MENTOR_STEPS[mentorStepIndex].title}</span>
-                      </div>
-                      <p className="text-sm text-muted-foreground">
+                    <div className="rounded-xl bg-surface-container-low p-4 space-y-1">
+                      <p className="text-sm font-bold text-primary">
+                        {MENTOR_STEPS[mentorStepIndex].title}
+                      </p>
+                      <p className="text-sm text-on-surface-variant">
                         {MENTOR_STEPS[mentorStepIndex].detail}
                       </p>
                     </div>
@@ -307,27 +276,20 @@ export function LandingPage() {
 
                 {activePreview === 'hub' && (
                   <div className="space-y-3">
-                    <div className="relative">
-                      <Search className="pointer-events-none absolute left-3.5 top-3.5 h-4 w-4 text-muted-foreground" />
-                      <input
-                        type="text"
-                        value={knowledgeQuery}
-                        onChange={(e) => setKnowledgeQuery(e.target.value)}
-                        placeholder="Search crop care, water, soil..."
-                        className="h-11 w-full rounded-xl border border-input bg-white pl-10 pr-3 text-sm"
-                      />
-                    </div>
-
+                    <input
+                      type="text"
+                      value={knowledgeQuery}
+                      onChange={(e) => setKnowledgeQuery(e.target.value)}
+                      placeholder="Search crop care, water, soil..."
+                      className="h-11 w-full rounded-xl border border-outline-variant bg-surface-container-low px-4 text-sm"
+                    />
                     <div className="space-y-2">
                       {filteredKnowledge.map((item) => (
-                        <div
-                          key={item.title}
-                          className="rounded-xl border border-border bg-[#FAF9F5] p-3"
-                        >
-                          <p className="text-xs font-semibold text-muted-foreground">
+                        <div key={item.title} className="rounded-lg bg-surface-container-low p-3">
+                          <p className="text-xs font-semibold text-secondary">
                             {item.category} • {item.crop}
                           </p>
-                          <p className="mt-0.5 text-sm font-bold text-[#18251E]">{item.title}</p>
+                          <p className="mt-0.5 text-sm font-bold text-on-surface">{item.title}</p>
                         </div>
                       ))}
                     </div>

@@ -201,7 +201,7 @@ export function FarmerProfilePage({
         ) : (
           <form
             onSubmit={handleSave}
-            className="space-y-6 rounded-2xl border border-border bg-white p-5 sm:p-6"
+            className="space-y-6 rounded-xl bg-surface-container-lowest p-5 sm:p-6 shadow-sm"
             noValidate
           >
             {error && (

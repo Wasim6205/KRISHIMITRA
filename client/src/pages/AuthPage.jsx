@@ -24,6 +24,7 @@ export function AuthPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialMode = searchParams.get('mode') === 'login' ? 'login' : 'register';
   const [mode, setMode] = useState(initialMode);
+  const [accountRole, setAccountRole] = useState('farmer');
   const [showPassword, setShowPassword] = useState(false);
   const [serverError, setServerError] = useState('');
   const [showDemoHelper, setShowDemoHelper] = useState(false);
@@ -86,7 +87,7 @@ export function AuthPage() {
   const onRegisterSubmit = async (values) => {
     setServerError('');
     try {
-      await registerUser(values);
+      await registerUser({ ...values, role: accountRole });
       navigate('/dashboard', { replace: true });
     } catch (err) {
       if (err instanceof ApiError) {
@@ -133,18 +134,17 @@ export function AuthPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-3.5rem)] bg-[#FAF9F5] px-4 py-6 sm:px-6 sm:py-10">
+    <div className="min-h-screen bg-surface pt-20 pb-10 px-4 sm:px-6">
       <div className="mx-auto max-w-md">
-        <div className="rounded-2xl border border-border bg-white p-5 sm:p-6 space-y-5">
-          {/* Mode Switch */}
-          <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-[#FAF9F5] p-1 border border-border">
+        <div className="rounded-xl bg-surface-container-lowest p-5 sm:p-6 shadow-sm space-y-5">
+          <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-surface-container-low p-1">
             <button
               type="button"
               onClick={() => switchMode('register')}
               className={`min-h-[44px] rounded-lg px-2 text-sm font-bold transition-colors ${
                 mode === 'register'
-                  ? 'bg-[#15583F] text-white'
-                  : 'text-muted-foreground hover:text-[#18251E]'
+                  ? 'bg-primary-container text-on-primary shadow-sm'
+                  : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
               {t.getStarted}
@@ -154,8 +154,8 @@ export function AuthPage() {
               onClick={() => switchMode('login')}
               className={`min-h-[44px] rounded-lg px-2 text-sm font-bold transition-colors ${
                 mode === 'login'
-                  ? 'bg-[#15583F] text-white'
-                  : 'text-muted-foreground hover:text-[#18251E]'
+                  ? 'bg-primary-container text-on-primary shadow-sm'
+                  : 'text-on-surface-variant hover:text-on-surface'
               }`}
             >
               {t.signIn}
@@ -163,10 +163,10 @@ export function AuthPage() {
           </div>
 
           <div className="space-y-1">
-            <h1 className="text-xl font-bold text-[#18251E]">
+            <h1 className="text-[22px] font-bold text-primary">
               {mode === 'register' ? t.registerTitle : t.loginTitle}
             </h1>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-on-surface-variant">
               {mode === 'register' ? t.registerSubtitle : t.loginSubtitle}
             </p>
           </div>
@@ -174,7 +174,7 @@ export function AuthPage() {
           {serverError && (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-800"
+              className="rounded-xl bg-error-container p-3.5 text-sm font-medium text-on-error-container"
             >
               {serverError}
             </div>
@@ -186,6 +186,29 @@ export function AuthPage() {
               className="space-y-4"
               noValidate
             >
+              <Field>
+                <FieldLabel>{lang === 'hi' ? 'खाता प्रकार' : 'Account Type'}</FieldLabel>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {[
+                    { value: 'farmer', label: lang === 'hi' ? 'किसान (Farmer)' : 'Farmer' },
+                    { value: 'buyer', label: lang === 'hi' ? 'खरीदार (Buyer)' : 'Crop Buyer' }
+                  ].map((r) => (
+                    <button
+                      key={r.value}
+                      type="button"
+                      onClick={() => setAccountRole(r.value)}
+                      className={`min-h-[46px] rounded-lg border text-sm font-bold transition-colors ${
+                        accountRole === r.value
+                          ? 'border-secondary bg-secondary-container text-on-secondary-fixed'
+                          : 'border-outline-variant bg-surface-container-lowest text-on-surface'
+                      }`}
+                    >
+                      {r.label}
+                    </button>
+                  ))}
+                </div>
+              </Field>
+
               <Field>
                 <FieldLabel htmlFor="reg-name" required>
                   {t.fullName}
@@ -205,13 +228,13 @@ export function AuthPage() {
                     {t.identifierLabel}
                   </FieldLabel>
                   {detectedType === 'phone' && (
-                    <Badge variant="outline" className="text-[11px]">
-                      <Phone className="h-3 w-3 text-[#15583F]" /> Valid 10-digit Mobile
+                    <Badge className="text-[11px]">
+                      <Phone className="h-3 w-3" /> Valid 10-digit Mobile
                     </Badge>
                   )}
                   {detectedType === 'email' && (
-                    <Badge variant="outline" className="text-[11px]">
-                      <Mail className="h-3 w-3 text-[#15583F]" /> Valid Email
+                    <Badge className="text-[11px]">
+                      <Mail className="h-3 w-3" /> Valid Email
                     </Badge>
                   )}
                 </div>
@@ -245,7 +268,7 @@ export function AuthPage() {
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-2 flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-[#FAF9F5]"
+                    className="absolute right-2.5 top-2 flex h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -254,21 +277,21 @@ export function AuthPage() {
                 <div className="flex flex-wrap gap-3 pt-1 text-xs">
                   <span
                     className={`inline-flex items-center gap-1 ${
-                      pwChecks.length ? 'font-semibold text-[#15583F]' : 'text-muted-foreground'
+                      pwChecks.length ? 'font-semibold text-secondary' : 'text-on-surface-variant'
                     }`}
                   >
                     <Check className="h-3.5 w-3.5" /> 8+ chars
                   </span>
                   <span
                     className={`inline-flex items-center gap-1 ${
-                      pwChecks.letter ? 'font-semibold text-[#15583F]' : 'text-muted-foreground'
+                      pwChecks.letter ? 'font-semibold text-secondary' : 'text-on-surface-variant'
                     }`}
                   >
                     <Check className="h-3.5 w-3.5" /> Letter
                   </span>
                   <span
                     className={`inline-flex items-center gap-1 ${
-                      pwChecks.number ? 'font-semibold text-[#15583F]' : 'text-muted-foreground'
+                      pwChecks.number ? 'font-semibold text-secondary' : 'text-on-surface-variant'
                     }`}
                   >
                     <Check className="h-3.5 w-3.5" /> Number
@@ -291,10 +314,10 @@ export function AuthPage() {
                         key={opt.value}
                         type="button"
                         onClick={() => registerForm.setValue('preferredLanguage', opt.value)}
-                        className={`min-h-[48px] rounded-xl border text-sm font-bold transition-colors ${
+                        className={`min-h-[48px] rounded-lg border text-sm font-bold transition-colors ${
                           selected
-                            ? 'border-[#15583F] bg-[#E3EEE7] text-[#15583F]'
-                            : 'border-border bg-white text-[#18251E]'
+                            ? 'border-secondary bg-secondary-container text-on-secondary-fixed'
+                            : 'border-outline-variant bg-surface-container-lowest text-on-surface'
                         }`}
                       >
                         {opt.title}
@@ -355,7 +378,7 @@ export function AuthPage() {
                     type="button"
                     onClick={() => setShowPassword((prev) => !prev)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-2.5 top-2 flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-[#FAF9F5]"
+                    className="absolute right-2.5 top-2 flex h-8 w-8 items-center justify-center rounded-lg text-on-surface-variant hover:bg-surface-container"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
@@ -380,12 +403,11 @@ export function AuthPage() {
             </form>
           )}
 
-          {/* Unobtrusive Seed Demo Account Quick-Fill */}
-          <div className="border-t border-border pt-3">
+          <div className="border-t border-surface-container pt-3">
             <button
               type="button"
               onClick={() => setShowDemoHelper((prev) => !prev)}
-              className="flex w-full items-center justify-between py-1 text-xs font-semibold text-muted-foreground hover:text-[#18251E]"
+              className="flex w-full items-center justify-between py-1 text-xs font-semibold text-on-surface-variant hover:text-primary"
             >
               <span>{lang === 'hi' ? 'डेमो खाता भरें' : 'Use demo account'}</span>
               <ChevronDown
@@ -394,25 +416,32 @@ export function AuthPage() {
             </button>
 
             {showDemoHelper && (
-              <div className="mt-2 grid grid-cols-3 gap-2">
+              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <button
                   type="button"
                   onClick={() => fillDemoAccount('9876543210')}
-                  className="min-h-[38px] rounded-lg border border-border bg-[#FAF9F5] px-2 text-xs font-semibold text-[#18251E] hover:bg-[#F3F7F4]"
+                  className="min-h-[38px] rounded-lg bg-surface-container-low px-2 text-xs font-semibold text-primary hover:bg-surface-container"
                 >
                   Farmer
                 </button>
                 <button
                   type="button"
+                  onClick={() => fillDemoAccount('buyer@krishimitra.demo')}
+                  className="min-h-[38px] rounded-lg bg-surface-container-low px-2 text-xs font-semibold text-primary hover:bg-surface-container"
+                >
+                  Buyer
+                </button>
+                <button
+                  type="button"
                   onClick={() => fillDemoAccount('mentor@krishimitra.demo')}
-                  className="min-h-[38px] rounded-lg border border-border bg-[#FAF9F5] px-2 text-xs font-semibold text-[#18251E] hover:bg-[#F3F7F4]"
+                  className="min-h-[38px] rounded-lg bg-surface-container-low px-2 text-xs font-semibold text-primary hover:bg-surface-container"
                 >
                   Mentor
                 </button>
                 <button
                   type="button"
                   onClick={() => fillDemoAccount('admin@krishimitra.demo')}
-                  className="min-h-[38px] rounded-lg border border-border bg-[#FAF9F5] px-2 text-xs font-semibold text-[#18251E] hover:bg-[#F3F7F4]"
+                  className="min-h-[38px] rounded-lg bg-surface-container-low px-2 text-xs font-semibold text-primary hover:bg-surface-container"
                 >
                   Admin
                 </button>

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
-import { X } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { MaterialIcon } from './MaterialIcon';
 
 export function Sheet({ open, onClose, title, side = 'bottom', children, className }) {
   useEffect(() => {
@@ -21,7 +21,7 @@ export function Sheet({ open, onClose, title, side = 'bottom', children, classNa
 
   return (
     <div
-      className="fixed inset-0 z-50 flex bg-black/40"
+      className="fixed inset-0 z-50 flex bg-inverse-surface/45 backdrop-blur-xs"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -30,20 +30,20 @@ export function Sheet({ open, onClose, title, side = 'bottom', children, classNa
       <div
         onClick={(e) => e.stopPropagation()}
         className={cn(
-          'fixed flex flex-col bg-white shadow-xl border border-border overflow-hidden',
+          'fixed flex flex-col bg-surface-container-lowest shadow-xl border border-outline-variant/40 overflow-hidden',
           positionClasses,
           className
         )}
       >
-        <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
-          <h2 className="text-base font-bold text-[#18251E]">{title}</h2>
+        <div className="flex items-center justify-between border-b border-surface-container px-4 py-3.5 bg-surface-container-low">
+          <h2 className="text-[17px] font-bold text-primary">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="flex h-9 w-9 items-center justify-center rounded-lg text-muted-foreground hover:bg-[#F3F7F4]"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-surface-container text-on-surface hover:bg-surface-container-high"
           >
-            <X className="h-5 w-5" />
+            <MaterialIcon name="close" className="text-[20px]" />
           </button>
         </div>
         <div className="overflow-y-auto p-4 sm:p-5">{children}</div>

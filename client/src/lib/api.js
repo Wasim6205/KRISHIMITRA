@@ -66,3 +66,34 @@ export async function apiRequest(path, options = {}) {
 
   return payload;
 }
+
+export async function apiUploadFormData(path, formData, token = getStoredToken()) {
+  const response = await fetch(`${API_BASE}${path}`, {
+    method: 'POST',
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {})
+    },
+    body: formData
+  });
+
+  let payload = null;
+  try {
+    payload = await response.json();
+  } catch {
+    payload = null;
+  }
+
+  if (!response.ok) {
+    const err = payload?.error || {};
+    throw new ApiError(
+      response.status,
+      err.code || 'UPLOAD_FAILED',
+      err.message || `Upload failed with status ${response.status}`,
+      err.fields
+    );
+  }
+
+  return payload;
+}
+
+export { API_BASE };

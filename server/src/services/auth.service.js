@@ -7,13 +7,16 @@ import { signAccessToken } from './token.service.js';
 const BCRYPT_ROUNDS = 10;
 
 export async function registerFarmer({ name, identifier, password, preferredLanguage, role }) {
-  if (role !== undefined && role !== 'farmer') {
+  const publicRoles = ['farmer', 'buyer'];
+  if (role !== undefined && !publicRoles.includes(role)) {
     throw new AppError(
       403,
       'ROLE_ASSIGNMENT_FORBIDDEN',
       'Privileged roles cannot be self-assigned during public registration.'
     );
   }
+
+  const assignedRole = role === 'buyer' ? 'buyer' : 'farmer';
 
   const normalized = normalizeIdentifier(identifier);
   if (!normalized) {
@@ -39,7 +42,7 @@ export async function registerFarmer({ name, identifier, password, preferredLang
     identifier: normalized.identifier,
     identifierType: normalized.identifierType,
     passwordHash,
-    role: 'farmer',
+    role: assignedRole,
     accountStatus: 'active',
     preferredLanguage: preferredLanguage || 'en'
   });

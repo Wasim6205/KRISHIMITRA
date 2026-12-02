@@ -4,23 +4,23 @@
 
 @layer base {
   :root {
-    --background: 48 33% 97%; /* #FAF9F5 */
-    --foreground: 147 21% 12%; /* #18251E */
+    --background: 120 67% 97%; /* #f2fcf2 */
+    --foreground: 140 18% 10%; /* #151e18 */
     --card: 0 0% 100%;
-    --card-foreground: 147 21% 12%;
-    --primary: 158 61% 21%; /* #15583F */
-    --primary-foreground: 48 33% 98%;
-    --secondary: 145 20% 93%;
-    --secondary-foreground: 158 61% 18%;
-    --muted: 45 18% 93%;
-    --muted-foreground: 148 11% 36%;
-    --accent: 43 78% 92%;
-    --accent-foreground: 35 76% 27%;
-    --destructive: 0 72% 45%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 42 16% 87%;
-    --input: 42 16% 81%;
-    --ring: 158 61% 24%;
+    --card-foreground: 140 18% 10%;
+    --primary: 160 100% 10%; /* #003322 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 153 41% 29%; /* #2c694e */
+    --secondary-foreground: 0 0% 100%;
+    --muted: 126 32% 92%; /* #e6f1e7 */
+    --muted-foreground: 146 7% 27%; /* #404944 */
+    --accent: 25 100% 88%; /* #ffdcc3 */
+    --accent-foreground: 29 100% 14%; /* #462200 */
+    --destructive: 0 75% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 135 10% 77%; /* #c0c9c2 */
+    --input: 135 10% 77%;
+    --ring: 153 41% 29%;
     --radius: 0.75rem;
   }
 
@@ -33,7 +33,8 @@
   }
 
   body {
-    @apply bg-[#FAF9F5] text-[#18251E] font-sans text-base leading-relaxed overflow-x-hidden;
+    @apply bg-surface text-on-surface font-sans text-[15px] leading-relaxed overflow-x-hidden;
+    -webkit-tap-highlight-color: transparent;
   }
 
   button:focus-visible,
@@ -41,6 +42,14 @@
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    @apply outline-none ring-2 ring-ring ring-offset-2 ring-offset-background;
+    @apply outline-none ring-2 ring-secondary ring-offset-2 ring-offset-surface;
   }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

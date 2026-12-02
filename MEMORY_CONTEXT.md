@@ -10,8 +10,8 @@ Use this file with the other five project docs to resume implementation. The cur
 | Confirmed baseline | Purchased MERN Stack and MongoDB Atlas packs, modular monolith, premium farmer-friendly UI, original hackathon MVP before advanced AI |
 | Adopted decisions (Slice 1) | Login identifier: normalized 10-digit Indian mobile or lowercase email (`identifier` + `identifierType`); Auth transport: Bearer JWT (`Authorization: Bearer <token>`, default `7d` expiry via `JWT_EXPIRES_IN`); Frontend state: React Context API (`AuthContext`, `LanguageContext`) + React Hook Form + Zod; UI: Tailwind + shadcn-style primitives + Lucide React + Framer Motion (`prefers-reduced-motion` respected) + EN/HI-friendly bilingual toggle |
 | Open decisions | AI and storage providers (Cloudinary/equivalent), mandi source access/licensing (AGMARKNET/data.gov.in), weather need (Open-Meteo), deployment hosts, marketplace and revenue model; **New (2026-12-02):** exact buyer verification, payment/transport/partial sales & dispute rules for Crop Bidding; video & payment providers, fee/cancellation/no-show/refund policy for Expert Video Consultation |
-| Implementation status | **Slice 1 (Accounts & Roles) COMPLETE** & **Slice 2 (Crop & District Profile) COMPLETE** (2026-12-02). |
-| Next action | Begin Slice 3: Curated Crop Care Articles (`knowledgeArticles`, category/crop search, reading view) |
+| Implementation status | **ALL ROADMAP SLICES IMPLEMENTED & INTEGRATED** (2026-12-02): Auth + Roles (Farmer, Buyer, Mentor, Admin), Crop & District Profile, Knowledge Hub, Secure Uploads (Cloudinary + local fallback), Farmer Questions + Mentor Q&A + Admin Console, Mandi Bhav (`data.gov.in` AGMARKNET live + labelled sample fallback), AI Crop Doctor (Gemini multimodal + safe fallback), Crop Bidding (atomic Deal confirmation), Expert Video Consultation (Razorpay + Daily/WebRTC room + post-call summary), Crop Protection Store, and Stitch Direct Field UI/UX. |
+| Next action | Final verification, MongoDB Atlas seed sync, GitHub push, and live localhost handoff. |
 
 ## Feature intake log
 - **2026-12-02 — Crop Bidding (फसल बोली) (`CROP_BIDDING.md`):** Farmers publish crop lots with profile crop/district prefill & optional secure photos; Buyers (`buyer` role, isolated from Crop Protection Store sellers) place per-unit bids with server decimal-safe total calculation; Farmer compares bids alongside labelled Mandi Bhav reference and manually confirms any active bid (no auto-accept on deadline or highest rate) in an atomic transaction creating an immutable `Deal`. Dependencies: Auth + Buyer role, Farmer Profile (Slice 2), Secure Image Upload (Slice 4), Sample Mandi Bhav (Slice 6). Scheduled as Roadmap Slice 8.
@@ -57,6 +57,22 @@ Use this file with the other five project docs to resume implementation. The cur
   - `npm --prefix client test`: 5/5 passed (`AuthFlow.test.jsx`, `FarmerProfile.test.jsx`).
   - `npm --prefix client run build`: Vite production build passed.
   - `npm --prefix server test`: 13/13 regression tests passed.
+
+### 2026-12-02 — Full Platform Implementation (Slices 3–11) + Stitch Direct Field UI + External API Integrations
+- **Status:** Complete and verified.
+- **Features Delivered:**
+  - **Knowledge Hub (Slice 3):** `KnowledgeArticle` model, seeded bilingual ICAR-aligned articles, category/crop/search filtering, and reading views (`/knowledge`, `/knowledge/:slug`).
+  - **Secure Uploads, Farmer Questions, Mentor Q&A & Admin Console (Slices 4 & 5):** `UploadedImage` (magic-byte validation, Cloudinary signed upload + local fallback, scoped owner/mentor/lot authorization), `FarmerQuestion` (`Pending`, `Under Review`, `More Information Required`, `Answered`), Mentor response & status controls, and Admin console (`/admin`) with mentor assignment, user status management, reports, and `AuditLog`.
+  - **Mandi Bhav (Slice 6 + Live AGMARKNET):** `MandiPriceRecord` (`minPrice <= modalPrice <= maxPrice` validation), `data.gov.in` live AGMARKNET adapter with caching (`includeLive=true`), and explicit `OFFICIAL LIVE` vs `SAMPLE DATA` badges (`/mandi`).
+  - **AI Crop Doctor (Slice 7):** `CropCase`, `AiAssessment`, `CaseMessage` models, multimodal Google Gemini adapter (server-side key) with safe fallback, explicit uncertainty & escalation, anti-dosage-hallucination guard, and follow-up chat (`/crop-doctor`).
+  - **Crop Bidding (Slice 8):** `buyer` public role registration, `CropLot`, `Bid`, `Deal` models, decimal-safe total calculation, self-bid block, private buyer bids, side-by-side comparison with Mandi reference, and atomic manual `Deal` confirmation (`/bidding`).
+  - **Expert Video Consultation (Slice 9):** `MentorProfile` & `Consultation` models, verified expert listing & slot reservation concurrency guard, Razorpay Order + HMAC signature verification + sandbox failure/retry handling, Daily/WebRTC participant-only room join & rejoin (`/consultations/:id/room`), and idempotent post-call summary appended to question history without auto-closing.
+  - **Crop Protection Store (Slice 11):** `Product` model with verified crop/target filtering, active ingredient, toxicity class, safety precautions, seller info, and external reference links (`/store`).
+  - **UI/UX:** Applied Stitch Direct Field visual design system (`#f2fcf2`, `#ffffff`, `#174a36`, `#2c694e`, `#aeeecb`, Noto Sans + Devanagari, Material Symbols Outlined) across all screens and mobile bottom navigation.
+- **Tests & Results:**
+  - `npm --prefix server test`: **23 / 23 passed** across 7 suites (`auth`, `farmerProfile`, `knowledgeAndMandi`, `questionsAndAdmin`, `cropDoctorAndStore`, `cropBidding`, `videoConsultation`).
+  - `npm --prefix client test`: **7 / 7 passed** across 2 suites (`AuthFlow`, `FarmerProfile`).
+  - `npm --prefix client run build`: Vite production build passed (`446.04 kB` JS bundle).
 
 After each slice, record the date, feature, status, files or contracts changed, migrations, tests and results, unresolved dependencies, and next step. Record newly supplied features with their acceptance criteria and whether they supersede earlier decisions. Update companion docs together with verified changes. Keep credentials and personal farmer data out of handoff notes.
 

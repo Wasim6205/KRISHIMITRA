@@ -29,6 +29,14 @@ const DEMO_USERS = [
     role: 'admin',
     accountStatus: 'active',
     preferredLanguage: 'en'
+  },
+  {
+    name: 'Mahesh Agro Traders',
+    identifier: 'buyer@krishimitra.demo',
+    identifierType: 'email',
+    role: 'buyer',
+    accountStatus: 'active',
+    preferredLanguage: 'en'
   }
 ];
 

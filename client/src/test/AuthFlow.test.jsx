@@ -106,9 +106,44 @@ describe('Mobile-First Interactive UI & Auth Flows', () => {
     expect(screen.queryByText(/Verify My Role Access/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Slices 1 & 2/i)).not.toBeInTheDocument();
 
-    // Open Account sheet from bottom/nav
+    // Open Account sheet from header avatar button
     fireEvent.click(screen.getAllByRole('button', { name: /Account/i })[0]);
     expect(await screen.findByText('9876543210')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Sign Out/i })).toBeInTheDocument();
+  });
+
+  it('opens More Services sheet with all live routes (no Coming soon badges)', async () => {
+    localStorage.setItem('krishimitra_token', 'fake-jwt');
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url) => {
+        if (url.endsWith('/auth/me')) {
+          return {
+            ok: true,
+            status: 200,
+            json: async () => ({
+              data: {
+                user: {
+                  id: 'u1',
+                  name: 'Ramesh',
+                  identifier: '9876543210',
+                  role: 'farmer',
+                  preferredLanguage: 'en'
+                }
+              }
+            })
+          };
+        }
+        return { ok: true, status: 200, json: async () => ({ data: { prices: [], questions: [], profile: null, isComplete: false } }) };
+      })
+    );
+
+    renderAt('/dashboard');
+    expect(await screen.findByText(/Namaste, Ramesh/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /More/i }));
+    expect(await screen.findByRole('dialog', { name: /All Services/i })).toBeInTheDocument();
+    expect(screen.queryByText(/Coming soon/i)).not.toBeInTheDocument();
   });
 });
