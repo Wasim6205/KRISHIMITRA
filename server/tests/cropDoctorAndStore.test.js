@@ -81,6 +81,37 @@ describe('Slice 7 & 11: AI Crop Doctor & Crop Protection Store', () => {
     expect(chatRes.body.data.messages[1].text).toMatch(/cannot generate custom pesticide dosage/i);
   });
 
+  it('matches crop-specific causes and detailed steps for Soybean yellow spots instead of misdiagnosing Wheat Rust', async () => {
+    const f1 = await request(app).post('/api/v1/auth/register').send({
+      name: 'Soybean Grower',
+      identifier: '9876500011',
+      password: 'Password1'
+    });
+
+    const createRes = await request(app)
+      .post('/api/v1/crop-cases')
+      .set('Authorization', `Bearer ${f1.body.data.token}`)
+      .send({
+        crop: 'Soybean',
+        district: 'Sehore',
+        description: 'Yellow spots or stripes on leaves across young plants'
+      });
+
+    expect(createRes.status).toBe(201);
+    const assessRes = await request(app)
+      .post(`/api/v1/crop-cases/${createRes.body.data.cropCase.id}/assessments`)
+      .set('Authorization', `Bearer ${f1.body.data.token}`);
+
+    expect(assessRes.status).toBe(201);
+    const assessment = assessRes.body.data.assessment;
+    expect(assessment.possibleCauses.join(' ')).toMatch(/Soybean/i);
+    expect(assessment.possibleCauses.join(' ')).not.toMatch(/Wheat|Puccinia striiformis/i);
+    expect(assessment.sources.map((s) => s.label).join(' ')).toMatch(/Soybean|IISR/i);
+    expect(assessment.immediateActions.length).toBeGreaterThanOrEqual(4);
+    expect(assessment.prevention.length).toBeGreaterThanOrEqual(2);
+    expect(assessment.relevantOptions.length).toBeGreaterThanOrEqual(1);
+  });
+
   it('filters verified crop-protection products by crop and target', async () => {
     const res = await request(app)
       .get('/api/v1/products')

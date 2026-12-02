@@ -333,13 +333,30 @@ export function CropDoctorPage({
               <p className="text-sm text-on-surface">{activeDetail.cropCase.description}</p>
 
               {latestAssessment && (
-                <div className="space-y-2 pt-2 border-t border-surface-container">
-                  <p className="text-xs font-bold uppercase text-secondary">Possible Causes</p>
-                  <ul className="list-disc pl-5 text-sm text-on-surface space-y-1">
-                    {latestAssessment.possibleCauses.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
+                <div className="space-y-3 pt-2 border-t border-surface-container">
+                  {latestAssessment.symptoms?.length > 0 && (
+                    <div className="space-y-1.5">
+                      <p className="text-xs font-bold uppercase text-secondary">
+                        {lang === 'hi' ? 'देखे गए लक्षण' : 'Observed Symptoms & Signs'}
+                      </p>
+                      <ul className="list-disc pl-5 text-sm text-on-surface space-y-1">
+                        {latestAssessment.symptoms.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-bold uppercase text-secondary">
+                      {lang === 'hi' ? 'संभावित कारण' : 'Possible Crop-Specific Causes'}
+                    </p>
+                    <ul className="list-disc pl-5 text-sm text-on-surface space-y-1">
+                      {latestAssessment.possibleCauses.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
               )}
             </div>
@@ -366,10 +383,43 @@ export function CropDoctorPage({
               </div>
             )}
 
+            {/* Preventive Care & Verified Crop Protection Options */}
+            {(latestAssessment?.prevention?.length > 0 || latestAssessment?.relevantOptions?.length > 0) && (
+              <div className="rounded-xl bg-surface-container-lowest p-4 shadow-sm space-y-3">
+                {latestAssessment.prevention?.length > 0 && (
+                  <div className="space-y-1.5">
+                    <h3 className="text-sm font-bold text-primary">
+                      {lang === 'hi' ? 'रोकथाम व खेत की देखभाल' : 'Preventive Measures & Field Care'}
+                    </h3>
+                    <ul className="list-disc pl-5 text-sm text-on-surface space-y-1">
+                      {latestAssessment.prevention.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {latestAssessment.relevantOptions?.length > 0 && (
+                  <div className="rounded-lg bg-surface-container-low p-3 space-y-1.5">
+                    <p className="text-xs font-bold uppercase text-secondary">
+                      {lang === 'hi' ? 'सत्यापित उत्पाद विकल्प' : 'Relevant Crop Protection Options'}
+                    </p>
+                    <ul className="list-disc pl-5 text-xs text-on-surface space-y-1">
+                      {latestAssessment.relevantOptions.map((opt) => (
+                        <li key={opt}>{opt}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Precautions & Sources */}
             {latestAssessment && (
               <div className="rounded-xl bg-surface-container-lowest p-4 shadow-sm space-y-3">
-                <h3 className="text-sm font-bold text-primary">Safety Precautions</h3>
+                <h3 className="text-sm font-bold text-primary">
+                  {lang === 'hi' ? 'सुरक्षा सावधानियां' : 'Safety Precautions'}
+                </h3>
                 <ul className="list-disc pl-5 text-xs text-on-surface-variant space-y-1">
                   {latestAssessment.precautions.map((p) => (
                     <li key={p}>{p}</li>
@@ -379,7 +429,23 @@ export function CropDoctorPage({
                 {latestAssessment.sources?.length > 0 && (
                   <div className="rounded-lg bg-surface-container p-2.5 text-xs text-on-surface-variant">
                     <strong>Sources:</strong>{' '}
-                    {latestAssessment.sources.map((s) => s.label).join(' • ')}
+                    {latestAssessment.sources.map((s, idx) => (
+                      <React.Fragment key={s.label}>
+                        {idx > 0 && ' • '}
+                        {s.url ? (
+                          <a
+                            href={s.url}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="font-semibold text-secondary underline"
+                          >
+                            {s.label}
+                          </a>
+                        ) : (
+                          <span>{s.label}</span>
+                        )}
+                      </React.Fragment>
+                    ))}
                   </div>
                 )}
 
@@ -390,7 +456,7 @@ export function CropDoctorPage({
                       <span>Escalate to Agriculture Mentor</span>
                     </Button>
                   </Link>
-                  <Link to="/store" className="flex-1">
+                  <Link to={`/store?crop=${encodeURIComponent(activeDetail.cropCase.crop)}`} className="flex-1">
                     <Button variant="outline" className="w-full">
                       <span>Browse Verified Store</span>
                     </Button>
@@ -401,9 +467,27 @@ export function CropDoctorPage({
 
             {/* Follow-up Chat */}
             <div className="rounded-xl bg-surface-container-lowest p-4 shadow-sm space-y-3">
-              <h3 className="text-sm font-bold text-primary">Follow-up Chat</h3>
+              <h3 className="text-sm font-bold text-primary">
+                {lang === 'hi' ? 'विस्तृत फॉलो-अप चैट' : 'Detailed Follow-up Chat'}
+              </h3>
 
-              <div className="space-y-2 max-h-64 overflow-y-auto">
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  `How do I confirm the exact cause on ${activeDetail.cropCase.crop} leaves today?`,
+                  `What preventive care stops spread to nearby ${activeDetail.cropCase.crop} rows?`
+                ].map((quickPrompt) => (
+                  <button
+                    key={quickPrompt}
+                    type="button"
+                    onClick={() => setChatInput(quickPrompt)}
+                    className="rounded-full border border-outline-variant/60 bg-surface-container-low px-3 py-1 text-xs font-medium text-primary hover:bg-secondary-container transition-colors text-left"
+                  >
+                    + {quickPrompt}
+                  </button>
+                ))}
+              </div>
+
+              <div className="space-y-2 max-h-72 overflow-y-auto">
                 {(activeDetail.messages || []).map((msg) => (
                   <div
                     key={msg.id}
@@ -416,7 +500,7 @@ export function CropDoctorPage({
                     <p className="text-[10px] font-bold uppercase opacity-70 mb-0.5">
                       {msg.authorType === 'farmer' ? 'You' : 'KrishiMitra Assistant'}
                     </p>
-                    <p>{msg.text}</p>
+                    <p className="whitespace-pre-line leading-relaxed">{msg.text}</p>
                   </div>
                 ))}
               </div>
