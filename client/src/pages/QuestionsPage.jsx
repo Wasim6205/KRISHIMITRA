@@ -18,6 +18,45 @@ const STATUS_BADGE = {
   Answered: 'default'
 };
 
+const QUICK_QUESTION_PRESETS = [
+  {
+    id: 'preset-wheat',
+    label: 'Wheat Rust Stripes',
+    crop: 'Wheat',
+    district: 'Sehore',
+    title: 'Yellow powdery stripes on Lokwan wheat leaves',
+    description:
+      'Seeing narrow yellow-orange powdery lines along upper leaves in 2 acres of 55-day Lokwan wheat after cool foggy mornings. Should I stop urea?'
+  },
+  {
+    id: 'preset-soybean',
+    label: 'Soybean Yellow Mosaic',
+    crop: 'Soybean',
+    district: 'Dewas',
+    title: 'Yellow-green mosaic patches on JS 20-34 soybean leaves',
+    description:
+      'Upper young leaves are showing yellow mottling and slight curling with tiny whiteflies underneath in 35-day soybean.'
+  },
+  {
+    id: 'preset-tomato',
+    label: 'Tomato Leaf Spots',
+    crop: 'Tomato',
+    district: 'Nashik',
+    title: 'Brown concentric rings on lower tomato leaves',
+    description:
+      'Lower leaves near the drip line show dark brown target-like spots with yellowing halos in 45-day crop.'
+  },
+  {
+    id: 'preset-onion',
+    label: 'Onion Silvery Streaks',
+    crop: 'Onion',
+    district: 'Indore',
+    title: 'Silvery streaks and twisted leaf tips in Red Nashik onion',
+    description:
+      'Noticing whitish silvery patches and drying tips on sunny ridges of 40-day onion during dry warm weather.'
+  }
+];
+
 export function QuestionsPage({
   accountOpen,
   setAccountOpen,
@@ -30,6 +69,7 @@ export function QuestionsPage({
   const navigate = useNavigate();
 
   const [questions, setQuestions] = useState([]);
+  const [sampleQuestions, setSampleQuestions] = useState([]);
   const [consultations, setConsultations] = useState([]);
   const [selectedQuestion, setSelectedQuestion] = useState(null);
   const [statusFilter, setStatusFilter] = useState('All');
@@ -65,12 +105,14 @@ export function QuestionsPage({
     setLoading(true);
     try {
       const params = statusFilter !== 'All' ? `?status=${encodeURIComponent(statusFilter)}` : '';
-      const [qRes, cRes] = await Promise.all([
+      const [qRes, cRes, sRes] = await Promise.all([
         apiRequest(`/questions${params}`),
-        apiRequest('/consultations').catch(() => ({ data: { consultations: [] } }))
+        apiRequest('/consultations').catch(() => ({ data: { consultations: [] } })),
+        apiRequest('/questions/samples').catch(() => ({ data: { questions: [] } }))
       ]);
       setQuestions(qRes.data.questions || []);
       setConsultations(cRes.data.consultations || []);
+      setSampleQuestions(sRes.data.questions || []);
     } finally {
       setLoading(false);
     }
@@ -111,6 +153,15 @@ export function QuestionsPage({
       loadList();
     }
   }, [questionId, loadList, loadDetail]);
+
+  const applyQuestionPreset = (item) => {
+    setFormError('');
+    if (item.crop) setCrop(item.crop);
+    if (item.district) setDistrict(item.district);
+    if (item.title) setTitle(item.title);
+    if (item.description) setDescription(item.description);
+    setNewSheetOpen(true);
+  };
 
   const handleCreateQuestion = async (e) => {
     e.preventDefault();
@@ -592,6 +643,76 @@ export function QuestionsPage({
               ))}
             </div>
           )}
+
+          {/* Sample Reference Mentor Q&A Showcase */}
+          {sampleQuestions.length > 0 && (
+            <div className="space-y-3 pt-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-bold text-primary">
+                    {lang === 'hi'
+                      ? 'उदाहरण कृषि परामर्श (Sample Mentor Q&A)'
+                      : 'Sample Mentor Q&A Reference'}
+                  </h2>
+                  <p className="text-xs text-on-surface-variant">
+                    {lang === 'hi'
+                      ? 'किसान और मेंटर के बीच वास्तविक जैसे उदाहरण संवाद — नया सवाल पूछने के लिए टेम्पलेट चुनें।'
+                      : 'Curated example Q&A threads showing verified mentor guidance. Prefill your own question in 1 tap.'}
+                  </p>
+                </div>
+                <Badge variant="harvest">SAMPLE DATA</Badge>
+              </div>
+
+              <div className="space-y-3">
+                {sampleQuestions
+                  .filter((sq) => statusFilter === 'All' || sq.status === statusFilter)
+                  .map((sq) => (
+                    <div
+                      key={sq.id}
+                      className="rounded-xl bg-surface-container-lowest p-4 shadow-sm border border-outline-variant/25 space-y-2.5"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="rounded bg-surface-container-high px-2 py-0.5 font-label text-xs font-semibold text-primary">
+                            {sq.crop}
+                          </span>
+                          <span className="text-xs text-on-surface-variant">{sq.district}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <Badge variant="harvest">SAMPLE</Badge>
+                          <Badge variant={STATUS_BADGE[sq.status] || 'outline'}>{sq.status}</Badge>
+                        </div>
+                      </div>
+
+                      <p className="text-[15px] font-bold text-on-surface">{sq.title}</p>
+                      <p className="text-sm text-on-surface-variant">{sq.description}</p>
+
+                      {sq.responses?.[0] && (
+                        <div className="rounded-lg bg-surface-container-low p-3 text-xs space-y-1">
+                          <p className="font-bold text-secondary">
+                            {sq.responses[0].authorName} (Mentor Reply)
+                          </p>
+                          <p className="text-on-surface leading-relaxed">{sq.responses[0].text}</p>
+                        </div>
+                      )}
+
+                      {user.role === 'farmer' && (
+                        <div className="flex justify-end pt-1">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="outline"
+                            onClick={() => applyQuestionPreset(sq)}
+                          >
+                            {lang === 'hi' ? 'इस जैसा सवाल पूछें' : 'Ask Similar Question'}
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -602,6 +723,24 @@ export function QuestionsPage({
         title={lang === 'hi' ? 'नया सवाल पूछें' : 'Ask an Agriculture Mentor'}
       >
         <form onSubmit={handleCreateQuestion} className="space-y-4">
+          <div className="space-y-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-secondary">
+              {lang === 'hi' ? 'एक-क्लिक उदाहरण भरें (Sample)' : 'Quick Fill Sample Question'}
+            </p>
+            <div className="flex flex-wrap gap-1.5">
+              {QUICK_QUESTION_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => applyQuestionPreset(preset)}
+                  className="rounded-full border border-outline-variant/60 bg-surface-container-low px-3 py-1 text-xs font-semibold text-primary hover:bg-secondary-container transition-colors"
+                >
+                  + {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {formError && (
             <div className="rounded-xl bg-error-container p-3 text-sm text-on-error-container">
               {formError}

@@ -3,6 +3,7 @@ import {
   createFarmerQuestion,
   getQuestionByIdForActor,
   listQuestionsForActor,
+  listSampleQuestionsForActor,
   updateQuestionStatusByMentor
 } from '../services/question.service.js';
 import { sendSuccess } from '../utils/response.js';
@@ -19,6 +20,15 @@ export async function createQuestion(req, res, next) {
 export async function listQuestions(req, res, next) {
   try {
     const questions = await listQuestionsForActor(req.user, { status: req.query.status });
+    return sendSuccess(res, 200, { questions });
+  } catch (err) {
+    return next(err);
+  }
+}
+
+export async function listSampleQuestions(_req, res, next) {
+  try {
+    const questions = listSampleQuestionsForActor();
     return sendSuccess(res, 200, { questions });
   } catch (err) {
     return next(err);

@@ -196,5 +196,13 @@ describe('Slices 4 & 5: Secure Uploads, Farmer Questions, Mentor Q&A & Admin Ass
       .send({ text: 'Checked underside — yellow powder rubs off on fingers.' });
     expect(fFollowup.status).toBe(201);
     expect(fFollowup.body.data.question.responses).toHaveLength(2);
+
+    // Explicitly labelled sample questions showcase works for any farmer
+    const samplesRes = await request(app)
+      .get('/api/v1/questions/samples')
+      .set('Authorization', `Bearer ${farmerB.token}`);
+    expect(samplesRes.status).toBe(200);
+    expect(samplesRes.body.data.questions.length).toBeGreaterThanOrEqual(4);
+    expect(samplesRes.body.data.questions.every((sq) => sq.isSample === true)).toBe(true);
   });
 });

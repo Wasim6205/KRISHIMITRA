@@ -4,6 +4,128 @@ import User from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 import { attachImagesToScope } from './upload.service.js';
 
+export const SAMPLE_FARMER_QUESTIONS = [
+  {
+    id: 'sample-q-wheat-rust',
+    isSample: true,
+    crop: 'Wheat',
+    district: 'Sehore',
+    farmerName: 'Ramesh Verma (Sample)',
+    assignedMentorName: 'Dr. Ananya Deshmukh',
+    title: 'Yellow powdery stripes on Lokwan wheat leaves after morning dew',
+    description:
+      'Seeing narrow yellow-orange powdery lines along upper leaves in 2 acres of 55-day Lokwan wheat after cool foggy mornings. Should I spray urea or wait?',
+    status: 'Answered',
+    createdAt: '2026-11-28T07:30:00.000Z',
+    responses: [
+      {
+        id: 'sample-r-1',
+        authorName: 'Dr. Ananya Deshmukh',
+        authorRole: 'mentor',
+        kind: 'mentor_reply',
+        text: 'Stop extra urea top-dressing immediately, as lush nitrogen growth speeds up Yellow Rust spread. Inspect 5 spots across your plot and check if orange dust wipes onto your finger. Confirm with an Agriculture Mentor on video before choosing an ICAR-recommended foliar spray.',
+        createdAt: '2026-11-28T10:15:00.000Z'
+      }
+    ]
+  },
+  {
+    id: 'sample-q-soybean-ymv',
+    isSample: true,
+    crop: 'Soybean',
+    district: 'Dewas',
+    farmerName: 'Kailash Choudhary (Sample)',
+    assignedMentorName: 'Dr. Virendra Sharma',
+    title: 'Yellow-green mosaic patches and curling on JS 20-34 soybean leaves',
+    description:
+      'Upper trifoliate leaves are showing patchy yellow mottling and slight downward cupping in 35-day-old soybean with tiny whiteflies underneath.',
+    status: 'Answered',
+    createdAt: '2026-11-27T09:00:00.000Z',
+    responses: [
+      {
+        id: 'sample-r-2',
+        authorName: 'Dr. Virendra Sharma',
+        authorRole: 'mentor',
+        kind: 'mentor_reply',
+        text: 'This matches early Yellow Mosaic Virus (YMV) vectored by whiteflies. Carefully rogue and bag heavily infected plants without shaking whiteflies onto healthy plants, and place 8-10 yellow sticky traps per acre.',
+        createdAt: '2026-11-27T11:40:00.000Z'
+      }
+    ]
+  },
+  {
+    id: 'sample-q-tomato-blight',
+    isSample: true,
+    crop: 'Tomato',
+    district: 'Nashik',
+    farmerName: 'Sunita Pawar (Sample)',
+    assignedMentorName: 'Dr. Virendra Sharma',
+    title: 'Brown concentric rings on lower tomato leaves after drip cycle',
+    description:
+      'Lower older leaves near the soil show dark brown target-like spots with yellowing halos in 45-day drip-irrigated tomato.',
+    status: 'Answered',
+    createdAt: '2026-11-26T08:15:00.000Z',
+    responses: [
+      {
+        id: 'sample-r-3',
+        authorName: 'Dr. Virendra Sharma',
+        authorRole: 'mentor',
+        kind: 'mentor_reply',
+        text: 'Target-board concentric rings indicate probable Early Blight. Switch drip irrigation to early morning so leaves stay dry by dusk, prune bottom infected leaves safely away from the plot, and verify approved Copper Oxychloride / Mancozeb labels in Crop Store.',
+        createdAt: '2026-11-26T12:10:00.000Z'
+      }
+    ]
+  },
+  {
+    id: 'sample-q-onion-thrips',
+    isSample: true,
+    crop: 'Onion',
+    district: 'Indore',
+    farmerName: 'Suresh Patidar (Sample)',
+    assignedMentorName: 'Dr. Ananya Deshmukh',
+    title: 'Silvery streaks and twisted leaf tips in Red Nashik onion',
+    description:
+      'Noticing whitish silvery patches and dried leaf tips across sunny ridges of 40-day Red Nashik onion during dry warm weather.',
+    status: 'Under Review',
+    createdAt: '2026-11-29T06:45:00.000Z',
+    responses: [
+      {
+        id: 'sample-r-4',
+        authorName: 'Dr. Ananya Deshmukh',
+        authorRole: 'mentor',
+        kind: 'mentor_reply',
+        text: 'Silvery rasping streaks strongly suggest onion thrips infestation. Inspect leaf bases for tiny straw-coloured nymphs and install blue sticky traps; upload a close-up leaf-sheath photo if curling exceeds 15% of plants.',
+        createdAt: '2026-11-29T09:20:00.000Z'
+      }
+    ]
+  },
+  {
+    id: 'sample-q-chana-wilt',
+    isSample: true,
+    crop: 'Chickpea (Chana)',
+    district: 'Vidisha',
+    farmerName: 'Mahendra Lodhi (Sample)',
+    assignedMentorName: 'Dr. Ananya Deshmukh',
+    title: 'Afternoon drooping and dark collar rot near roots in Desi Chana',
+    description:
+      'Scattered patches of 30-day chickpea droop every afternoon and recover slightly overnight; pulling a plant shows brown-black discolouration near the root collar.',
+    status: 'More Information Required',
+    createdAt: '2026-11-30T11:00:00.000Z',
+    responses: [
+      {
+        id: 'sample-r-5',
+        authorName: 'Dr. Ananya Deshmukh',
+        authorRole: 'mentor',
+        kind: 'mentor_reply',
+        text: 'Could be Fusarium wilt or Collar Rot. Avoid heavy flood irrigation immediately and attach a daylight photo of a lengthwise split taproot so we can confirm soil-borne fungal spread before suggesting Trichoderma drenching.',
+        createdAt: '2026-11-30T13:10:00.000Z'
+      }
+    ]
+  }
+];
+
+export function listSampleQuestionsForActor() {
+  return SAMPLE_FARMER_QUESTIONS;
+}
+
 export async function createFarmerQuestion(farmer, payload) {
   const user = await User.findById(farmer.id).select('name');
   if (!user) {
