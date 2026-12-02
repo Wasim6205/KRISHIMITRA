@@ -1,0 +1,14 @@
+{
+  "name": "krishimitra",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KrishiMitra — AI-Powered Farmer Advisory & Market Information Hub",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "test:server": "npm --prefix server test",
+    "test:client": "npm --prefix client test",
+    "build:client": "npm --prefix client run build",
+    "seed:dev": "npm --prefix server run seed:dev"
+  }
+}

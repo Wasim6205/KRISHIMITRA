@@ -1,0 +1,22 @@
+# KrishiMitra UI and UX
+
+Build a premium, polished AgriTech SaaS interface on every screen. Use shadcn/ui as the primary foundation and 21st.dev as inspiration for navigation, dashboards, cards, forms, tables, modals, and chat. Check compatibility, accessibility, and licensing before adapting components. Use shared Tailwind tokens for deep agricultural green, natural greens, warm neutral surfaces, readable typography, spacing, hierarchy, cards, and consistent Lucide icons. Use Framer Motion where it improves feedback and respect reduced-motion preferences.
+
+Design mobile-first for phones, tablets, and desktops. Use Hindi-friendly language, clear labels beside icons, large touch targets, short forms, and simple explanations of agricultural and market terms. Use responsive layouts, visible keyboard focus, accessible controls and error messages, and status labels that are readable without color. Provide appropriate loading, empty, error, success, disabled, and responsive states for every screen. Verify that buttons, links, forms, and dialogs work.
+
+## Proposed screen flows
+
+- **Entry and profile.** Short registration/login flow, role-appropriate navigation, and crop/district selection. Allow profile expansion after MVP.
+- **Farmer questions.** Short form, optional photo preview, submission confirmation, and clear status and response history. Provide upload failure and retry states.
+- **Mentor workspace.** Assigned question queue, safe image viewer, response form, and explicit status controls. Keep platform management visually distinct from agricultural guidance.
+- **Knowledge Hub.** Searchable and categorized article cards with reading views, visible source and review information, and crop, region, and language organization where supported.
+- **Mandi Bhav.** Compact location and crop filters, desktop table and mobile cards, clear min/max/modal definitions, units, dates and source labels. Keep sample, official, buyer offer, and estimate labels visible. Omit a grade comparison when the underlying evidence is absent.
+- **Crop Doctor and chat.** Crop selection, photo capture/upload, plain-language description, and follow-up chat. Show symptoms, possible causes, immediate steps, prevention, precautions and sources in readable groups. Make uncertainty, requests for more information, and expert escalation easy to find.
+- **Crop Protection Store.** Expose verified crop and target suitability, product and seller details, safety information, and verified external purchase links. Add checkout interactions only after approval and the marketplace prerequisites.
+- **Admin.** Readable operational tables, filters, confirmations, and success/failure feedback. Restrict controls by role and pair visibility rules with backend enforcement.
+
+## Mandatory delivery workflow
+
+Build one small feature at a time as a working full-stack slice. Complete its frontend, backend, database integration, validation, authorization, and automated tests. Integrate it into the working app, run integration tests and regression tests for existing flows, fix failures, and then start the next feature. Deliver the related service, controller, and routes together.
+
+Continuously accept new features from the user during development. Record each request and its dependencies in the roadmap and memory, integrate it as another full-stack slice, and keep existing flows working. Update affected contracts, design, and documentation in the same change. The final deliverable must be one integrated application with working registration and login, backend-enforced role authorization, a connected database, functioning APIs, responsive screens, and all agreed features verified together.
