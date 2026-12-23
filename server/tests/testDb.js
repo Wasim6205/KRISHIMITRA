@@ -1,4 +1,4 @@
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 import net from 'node:net';
 import os from 'node:os';
@@ -19,13 +19,17 @@ function getFreePort() {
 }
 
 function findLocalMongod() {
-  const candidates = ['/opt/homebrew/bin/mongod', '/usr/local/bin/mongod', 'mongod'];
+  const candidates = ['/opt/homebrew/bin/mongod', '/usr/local/bin/mongod'];
   for (const candidate of candidates) {
-    if (candidate === 'mongod' || existsSync(candidate)) {
+    if (existsSync(candidate)) {
       return candidate;
     }
   }
-  return null;
+
+  const locator = process.platform === 'win32' ? 'where.exe' : 'which';
+  const result = spawnSync(locator, ['mongod'], { encoding: 'utf8' });
+  if (result.status !== 0 || !result.stdout) return null;
+  return result.stdout.split(/\r?\n/)[0].trim() || null;
 }
 
 async function waitForPort(port, timeoutMs = 15000) {

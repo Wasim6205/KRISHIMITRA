@@ -160,16 +160,69 @@ const liveCache = new Map();
 const CACHE_TTL_MS = 5 * 60 * 1000;
 
 function parseDataGovDate(raw) {
-  if (!raw) return new Date();
+  if (raw == null || !String(raw).trim()) return null;
+  const value = String(raw).trim();
   // data.gov.in typically returns DD/MM/YYYY
-  const parts = String(raw).split('/');
+  const parts = value.split('/');
   if (parts.length === 3) {
     const [dd, mm, yyyy] = parts;
-    const parsed = new Date(`${yyyy}-${mm.padStart(2, '0')}-${dd.padStart(2, '0')}T00:00:00.000Z`);
-    if (!Number.isNaN(parsed.getTime())) return parsed;
+    const day = Number(dd);
+    const month = Number(mm);
+    const year = Number(yyyy);
+    if (![day, month, year].every(Number.isInteger)) return null;
+
+    const parsed = new Date(Date.UTC(year, month - 1, day));
+    if (
+      parsed.getUTCFullYear() === year &&
+      parsed.getUTCMonth() === month - 1 &&
+      parsed.getUTCDate() === day
+    ) {
+      return parsed;
+    }
+    return null;
   }
-  const fallback = new Date(raw);
-  return Number.isNaN(fallback.getTime()) ? new Date() : fallback;
+
+  const parsed = new Date(value);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+}
+
+export function normalizeLiveAgmarknetRecords(rawList) {
+  const normalized = [];
+
+  for (const r of rawList) {
+    const minPrice = Number(r.min_price);
+    const maxPrice = Number(r.max_price);
+    const modalPrice = Number(r.modal_price);
+    const recordDate = parseDataGovDate(r.arrival_date);
+    if (!Number.isFinite(modalPrice) || modalPrice <= 0 || !recordDate) continue;
+
+    const validBounds =
+      Number.isFinite(minPrice) &&
+      Number.isFinite(maxPrice) &&
+      minPrice <= modalPrice &&
+      modalPrice <= maxPrice;
+
+    normalized.push({
+      id: `live-${r.state}-${r.market}-${r.commodity}-${r.arrival_date}-${normalized.length}`,
+      state: r.state || '',
+      district: r.district || '',
+      market: r.market || '',
+      crop: r.commodity || '',
+      variety: r.variety || 'Standard',
+      grade: '',
+      gradeVerified: false,
+      minPrice: validBounds ? minPrice : null,
+      maxPrice: validBounds ? maxPrice : null,
+      modalPrice,
+      unit: '₹/Quintal',
+      recordDate,
+      sourceType: 'official',
+      sourceRef: 'data.gov.in • AGMARKNET',
+      isSample: false
+    });
+  }
+
+  return normalized;
 }
 
 async function fetchLiveAgmarknetRecords({ state, district, crop, limit = 15 }) {
@@ -199,39 +252,7 @@ async function fetchLiveAgmarknetRecords({ state, district, crop, limit = 15 }) 
 
     const json = await res.json();
     const rawList = Array.isArray(json.records) ? json.records : [];
-    const normalized = [];
-
-    for (const r of rawList) {
-      const minPrice = Number(r.min_price);
-      const maxPrice = Number(r.max_price);
-      const modalPrice = Number(r.modal_price);
-      if (!Number.isFinite(modalPrice) || modalPrice <= 0) continue;
-
-      const validBounds =
-        Number.isFinite(minPrice) &&
-        Number.isFinite(maxPrice) &&
-        minPrice <= modalPrice &&
-        modalPrice <= maxPrice;
-
-      normalized.push({
-        id: `live-${r.state}-${r.market}-${r.commodity}-${r.arrival_date}-${normalized.length}`,
-        state: r.state || '',
-        district: r.district || '',
-        market: r.market || '',
-        crop: r.commodity || '',
-        variety: r.variety || 'Standard',
-        grade: '',
-        gradeVerified: false,
-        minPrice: validBounds ? minPrice : null,
-        maxPrice: validBounds ? maxPrice : null,
-        modalPrice,
-        unit: '₹/Quintal',
-        recordDate: parseDataGovDate(r.arrival_date),
-        sourceType: 'official',
-        sourceRef: 'data.gov.in • AGMARKNET',
-        isSample: false
-      });
-    }
+    const normalized = normalizeLiveAgmarknetRecords(rawList);
 
     liveCache.set(cacheKey, { at: Date.now(), records: normalized });
     return { records: normalized, liveStatus: 'ok' };

@@ -38,7 +38,11 @@ const DICTIONARY = {
     upcomingLabel: 'Coming soon',
     accountMenuTitle: 'Account',
     backHome: 'Back to Home',
-    saveProfileBtn: 'Save Crop & District'
+    saveProfileBtn: 'Save Crop & District',
+    sessionUnavailableTitle: 'Unable to verify your session',
+    sessionUnavailableMessage:
+      'Your saved sign-in is still here. Check your connection and try again.',
+    retrySession: 'Try again'
   },
   hi: {
     brandName: 'KrishiMitra',
@@ -77,7 +81,11 @@ const DICTIONARY = {
     upcomingLabel: 'जल्द उपलब्ध',
     accountMenuTitle: 'मेरा खाता',
     backHome: 'होम पर वापस जाएं',
-    saveProfileBtn: 'फसल और ज़िला सहेजें'
+    saveProfileBtn: 'फसल और ज़िला सहेजें',
+    sessionUnavailableTitle: 'आपका सत्र सत्यापित नहीं हो सका',
+    sessionUnavailableMessage:
+      'आपका सहेजा हुआ लॉगिन सुरक्षित है। इंटरनेट कनेक्शन जाँचकर फिर कोशिश करें।',
+    retrySession: 'फिर कोशिश करें'
   }
 };
 

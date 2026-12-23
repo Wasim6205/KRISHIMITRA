@@ -3,6 +3,7 @@ import request from 'supertest';
 import { createApp } from '../src/app.js';
 import KnowledgeArticle from '../src/models/KnowledgeArticle.js';
 import MandiPriceRecord from '../src/models/MandiPriceRecord.js';
+import { normalizeLiveAgmarknetRecords } from '../src/services/mandi.service.js';
 import { startTestDb } from './testDb.js';
 
 let dbHandle;
@@ -26,6 +27,23 @@ afterAll(async () => {
 });
 
 describe('Slice 3 & 6: Knowledge Hub & Sample Mandi Bhav', () => {
+  it('excludes live mandi rows without a valid arrival date instead of labeling them as current', () => {
+    const prices = normalizeLiveAgmarknetRecords([
+      { commodity: 'Wheat', modal_price: '2500', arrival_date: '' },
+      { commodity: 'Wheat', modal_price: '2500', arrival_date: '31/02/2026' },
+      {
+        commodity: 'Wheat',
+        modal_price: '2500',
+        min_price: '2300',
+        max_price: '2700',
+        arrival_date: '03/12/2026'
+      }
+    ]);
+
+    expect(prices).toHaveLength(1);
+    expect(prices[0].recordDate.toISOString()).toBe('2026-12-03T00:00:00.000Z');
+  });
+
   it('lists published articles and filters by category, crop, and search query', async () => {
     const allRes = await request(app).get('/api/v1/articles');
     expect(allRes.status).toBe(200);

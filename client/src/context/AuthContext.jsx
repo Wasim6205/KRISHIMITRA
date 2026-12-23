@@ -5,7 +5,7 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [status, setStatus] = useState('loading'); // 'loading' | 'authenticated' | 'unauthenticated'
+  const [status, setStatus] = useState('loading');
 
   const refreshSession = useCallback(async () => {
     const token = getStoredToken();
@@ -15,15 +15,20 @@ export function AuthProvider({ children }) {
       return null;
     }
 
+    setStatus('loading');
     try {
       const res = await apiRequest('/auth/me', { token });
       setUser(res.data.user);
       setStatus('authenticated');
       return res.data.user;
-    } catch {
-      setStoredToken(null);
+    } catch (err) {
       setUser(null);
-      setStatus('unauthenticated');
+      if (err?.status === 401 || err?.status === 403) {
+        setStoredToken(null);
+        setStatus('unauthenticated');
+      } else {
+        setStatus('error');
+      }
       return null;
     }
   }, []);

@@ -64,6 +64,28 @@ describe('Mobile-First Interactive UI & Auth Flows', () => {
     });
   });
 
+  it('keeps the saved session and offers a retry when the API is temporarily unavailable', async () => {
+    localStorage.setItem('krishimitra_token', 'saved-jwt');
+    const fetchMock = vi.fn(async () => ({
+      ok: false,
+      status: 503,
+      json: async () => ({ error: { message: 'Temporarily unavailable' } })
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderAt('/dashboard');
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /Your saved sign-in is still here/i
+    );
+    expect(localStorage.getItem('krishimitra_token')).toBe('saved-jwt');
+
+    fireEvent.click(screen.getByRole('button', { name: /Try again/i }));
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(localStorage.getItem('krishimitra_token')).toBe('saved-jwt');
+  });
+
   it('shows clean farmer dashboard without developer slice badges and supports bottom sheets', async () => {
     localStorage.setItem('krishimitra_token', 'fake-jwt');
 

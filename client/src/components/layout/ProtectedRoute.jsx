@@ -2,9 +2,12 @@ import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { useLanguage } from '../../context/LanguageContext';
+import { Button } from '../ui/button';
 
 export function ProtectedRoute({ children, allowedRoles }) {
-  const { status, isAuthenticated, user } = useAuth();
+  const { status, isAuthenticated, user, refreshSession } = useAuth();
+  const { t } = useLanguage();
   const location = useLocation();
 
   if (status === 'loading') {
@@ -14,6 +17,18 @@ export function ProtectedRoute({ children, allowedRoles }) {
         <p className="text-sm font-medium text-muted-foreground">
           Verifying your KrishiMitra session...
         </p>
+      </div>
+    );
+  }
+
+  if (status === 'error') {
+    return (
+      <div className="flex min-h-[60vh] flex-col items-center justify-center gap-4 p-6 text-center">
+        <div role="alert" className="max-w-md space-y-2">
+          <h1 className="text-xl font-bold text-primary">{t.sessionUnavailableTitle}</h1>
+          <p className="text-sm text-on-surface-variant">{t.sessionUnavailableMessage}</p>
+        </div>
+        <Button onClick={refreshSession}>{t.retrySession}</Button>
       </div>
     );
   }
